@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // PDF and Word parsers run on the server only
+  serverExternalPackages: ["unpdf", "mammoth"],
 };
 
 export default nextConfig;
