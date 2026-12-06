@@ -5,6 +5,7 @@ import ConceptMap from "@/components/lesson/ConceptMap";
 import Flashcards from "@/components/lesson/Flashcards";
 import { getTeacher } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import CreateQuiz from "./CreateQuiz";
 import DeleteLesson from "./DeleteLesson";
 import Processing from "./Processing";
 
@@ -35,7 +36,10 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const db = createAdminClient();
   const { data: l } = await db.from("sh_lessons").select("*, sh_classes(id,name)").eq("id", id).maybeSingle();
   if (!l || l.workspace_id !== t.workspace.id) notFound();
-  const { data: cards } = l.status === "ready" ? await db.from("sh_cards").select("id,front,back,source_page").eq("lesson_id", id) : { data: [] };
+  const [{ data: cards }, { data: quizzes }] = await Promise.all([
+    l.status === "ready" ? db.from("sh_cards").select("id,front,back,source_page").eq("lesson_id", id) : Promise.resolve({ data: [] as { id: string; front: string; back: string; source_page: number | null }[] }),
+    db.from("sh_quizzes").select("id,title,status,created_at,sh_questions(count)").eq("lesson_id", id).order("created_at", { ascending: false }),
+  ]);
   const terms = (l.key_terms || []) as { term: string; definition: string; page: number | null }[];
   const map = (l.concept_map || {}) as { nodes?: { id: string; label: string; page?: number }[]; edges?: { from: string; to: string; label?: string }[] };
   const cls = l.sh_classes as { id: string; name: string } | null;
@@ -55,9 +59,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {l.status === "ready" && (
-                <span className="btn btn-primary opacity-60 cursor-not-allowed" title="Arrives in the next update"><ClipboardCheck size={17} /> Create quiz (next update)</span>
-              )}
+              {l.status === "ready" && <CreateQuiz lessonId={l.id} />}
               <DeleteLesson id={l.id} />
             </div>
           </div>
@@ -78,6 +80,22 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
         {l.status === "ready" && (
           <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6">
+            {!!quizzes?.length && (
+              <section className="card-lg p-6 sm:p-7 lg:col-span-2">
+                <h2 className="font-extrabold text-lg flex items-center gap-2"><ClipboardCheck size={18} className="text-brand-500" /> Quizzes from this lesson</h2>
+                <ul className="mt-3 divide-y divide-line">
+                  {quizzes.map((q) => (
+                    <li key={q.id}>
+                      <Link href={`/app/quizzes/${q.id}`} className="flex items-center gap-3 py-3 hover:text-brand-600">
+                        <span className="flex-1 min-w-0 font-semibold truncate">{q.title}</span>
+                        <span className="text-xs text-muted tnum">{(q.sh_questions as unknown as { count: number }[])?.[0]?.count ?? 0} questions</span>
+                        <span className={`badge ${q.status === "published" ? "badge-ok" : q.status === "closed" ? "badge-info" : "badge-sun"}`}>{q.status}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section className="card-lg p-6 sm:p-7">
               <h2 className="font-extrabold text-lg flex items-center gap-2"><Sparkles size={18} className="text-brand-500" /> Summary</h2>
               <div className="mt-4"><Summary text={l.summary || ""} /></div>

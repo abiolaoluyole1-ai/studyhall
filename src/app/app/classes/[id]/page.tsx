@@ -69,6 +69,16 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               ))}
             </ul>
           )}
+          {!!quizzes?.length && (
+            <>
+              <h3 className="font-extrabold text-lg mt-8">Quizzes</h3>
+              <ul className="mt-3 card divide-y divide-line">
+                {quizzes.map((q) => (
+                  <li key={q.id}><Link href={`/app/quizzes/${q.id}`} className="flex items-center gap-3 px-5 py-4 hover:bg-brand-50/40"><ClipboardCheck size={18} className="text-brand-500" /><span className="flex-1 min-w-0 font-semibold truncate">{q.title}</span><span className={`badge ${q.status === "published" ? "badge-ok" : q.status === "closed" ? "badge-info" : "badge-sun"}`}>{q.status === "published" ? "Live" : q.status === "closed" ? "Closed" : "Draft"}</span></Link></li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
         <section>
           <h2 className="h-section text-2xl">Students</h2>
