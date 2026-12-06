@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
+/* ───────── Studyhall design tokens: clean white + royal blue ───────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --ink: #0d1530;
+  --ink-2: #26304d;
+  --muted: #5f6b85;
+  --line: #e5e9f2;
+  --line-2: #d3dbea;
+  --brand-50: #eef3ff;
+  --brand-100: #dce6ff;
+  --brand-200: #b6caff;
+  --brand-400: #5d86ff;
+  --brand-500: #3461ff;
+  --brand-600: #2247d4;
+  --navy: #0f1d4a;
+  --navy-2: #091233;
+  --warn: #d98c0b;
+  --warn-bg: #fff5e0;
+  --sun: #ffb020;
+  --sun-bg: #fff4dc;
+  --ok: #12a46a;
+  --ok-bg: #e6f7ee;
+  --crit: #e0434b;
+  --crit-bg: #fdecec;
+  --shadow-sm: 0 1px 2px rgba(13, 21, 48, 0.05), 0 2px 8px -2px rgba(13, 21, 48, 0.06);
+  --shadow-md: 0 1px 2px rgba(13, 21, 48, 0.04), 0 12px 32px -12px rgba(13, 21, 48, 0.14);
+  --shadow-glow: 0 24px 60px -20px rgba(52, 97, 255, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-crit: var(--crit);
+  --color-crit-bg: var(--crit-bg);
+  --color-sun: var(--sun);
+  --color-sun-bg: var(--sun-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-soft: var(--shadow-sm);
+  --shadow-card: var(--shadow-md);
+  --shadow-glow: var(--shadow-glow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--bg); scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
 }
+::selection { background: var(--brand-200); color: var(--ink); }
+
+/* Visible, consistent keyboard focus */
+:focus-visible { outline: 3px solid var(--brand-400); outline-offset: 2px; border-radius: 10px; }
+
+/* ───────── Reusable pieces ───────── */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-sm); }
+.card-lg { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow-md); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 999px; font-weight: 600; font-size: 0.9rem; line-height: 1;
+  padding: 0.8rem 1.25rem; transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  white-space: nowrap; min-height: 44px;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; pointer-events: none; }
+.btn-primary { background: var(--navy); color: #fff; box-shadow: 0 8px 20px -8px rgba(15, 29, 74, 0.55); }
+.btn-primary:hover { background: var(--navy-2); }
+.btn-brand { background: var(--brand-500); color: #fff; box-shadow: 0 8px 20px -8px rgba(52, 97, 255, 0.6); }
+.btn-brand:hover { background: var(--brand-600); }
+.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
+.btn-ghost:hover { border-color: var(--ink); }
+.btn-soft { background: var(--brand-50); color: var(--navy); }
+.btn-soft:hover { background: var(--brand-100); }
+.btn-danger { background: var(--crit-bg); color: var(--crit); }
+.btn-danger:hover { background: var(--crit); color: #fff; }
+.btn-sm { padding: 0.55rem 0.95rem; font-size: 0.8rem; min-height: 36px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px;
+  padding: 0.45rem 0.9rem; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); transition: all 0.15s ease; min-height: 36px;
+}
+.chip:hover { border-color: var(--line-2); }
+.chip[aria-selected="true"], .chip[data-active="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; }
+.badge-crit { background: var(--crit-bg); color: var(--crit); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-info { background: #eef1f7; color: var(--muted); }
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-brand { background: var(--brand-50); color: var(--brand-600); }
+.badge-sun { background: var(--sun-bg); color: #9a6200; }
+
+.input {
+  width: 100%; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px;
+  padding: 0.85rem 1rem; font-size: 1rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s; min-height: 48px;
+}
+.input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 4px rgba(52, 97, 255, 0.15); }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; font-weight: 700; color: var(--brand-600); letter-spacing: 0.02em; }
+.h-display { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+.h-section { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Mint glow backgrounds */
+.glow-hero {
+  background:
+    radial-gradient(60% 60% at 15% 10%, rgba(93, 134, 255, 0.28) 0%, rgba(93, 134, 255, 0) 60%),
+    radial-gradient(50% 50% at 90% 20%, rgba(182, 202, 255, 0.55) 0%, rgba(182, 202, 255, 0) 65%),
+    linear-gradient(180deg, #eaf0ff 0%, var(--bg) 100%);
+}
+.glow-dark {
+  background:
+    radial-gradient(70% 90% at 85% 0%, rgba(93, 134, 255, 0.35) 0%, rgba(93, 134, 255, 0) 60%),
+    linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+}
+.dot-grid {
+  background-image: radial-gradient(rgba(15, 29, 74, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Gentle motion (disabled for people who prefer reduced motion) */
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes trace { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@keyframes beat { from { transform: translateX(0); } to { transform: translateX(-140px); } }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.float-a { animation: float-y 6s ease-in-out infinite; }
+.float-b { animation: float-y 7s ease-in-out 1s infinite; }
+.float-c { animation: float-y 8s ease-in-out 0.5s infinite; }
+.pulse-trace { stroke-dasharray: 1200; animation: trace 2.4s ease-out forwards; }
+.beat { animation: beat 1.6s linear infinite; }
+.rise { animation: rise 0.45s ease-out both; }
+.skeleton { position: relative; overflow: hidden; background: #e6ebf5; border-radius: 12px; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent); animation: shimmer 1.4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .float-a, .float-b, .float-c, .pulse-trace, .beat, .rise, .skeleton::after { animation: none !important; }
+  .pulse-trace { stroke-dasharray: none; }
+}
+
+/* Room for the phone tab bar */
+.has-tabbar { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .has-tabbar { padding-bottom: 0; } }
+
+details > summary::-webkit-details-marker { display: none; }
