@@ -7,9 +7,9 @@ export default function NavLinks() {
   const path = usePathname();
   const links = [
     { href: "/app", label: "Home", active: path === "/app" },
-    { href: "/app/classes", label: "Classes", active: path.startsWith("/app/classes") },
-    { href: "/app/quizzes", label: "Exams", active: path.startsWith("/app/quizzes") },
-    { href: "/app/lessons", label: "Lessons", active: path.startsWith("/app/lessons") },
+    { href: "/app/classes", label: "Classes", active: path.startsWith("/app/classes") && !/\/(gradebook|reports|sheet)/.test(path) },
+    { href: "/app/quizzes", label: "Exams", active: path.startsWith("/app/quizzes") || path.startsWith("/app/lessons") },
+    { href: "/app/results", label: "Results", active: path.startsWith("/app/results") || /\/(gradebook|reports|sheet)/.test(path) },
     { href: "/app/hall", label: "Exam hall", active: path.startsWith("/app/hall") },
   ];
   return (

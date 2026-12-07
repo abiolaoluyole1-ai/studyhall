@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChevronRight, ClipboardCheck, FilePlus2, GraduationCap, Monitor, Users } from "lucide-react";
+import { BarChart3, BookMarked, ChevronRight, ClipboardCheck, FilePlus2, GraduationCap, Monitor, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTeacher } from "@/lib/auth";
@@ -15,7 +15,7 @@ function greeting() {
 const ACTIONS = [
   { href: "/app/quizzes/new", title: "Set an exam", sub: "Upload, paste or type questions", Icon: FilePlus2, tone: "bg-navy text-white", icon: "bg-sun text-navy" },
   { href: "/app/hall", title: "Start exam hall", sub: "Run a CBT exam in the lab", Icon: Monitor, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
-  { href: "/app/lessons/new", title: "Add a lesson", sub: "AI makes notes, flashcards, exams", Icon: BookOpen, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
+  { href: "/app/results", title: "Enter scores", sub: "CA, exams and report cards", Icon: BookMarked, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
   { href: "/app/classes?new=1", title: "New class", sub: "Then add your class list", Icon: GraduationCap, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
 ];
 

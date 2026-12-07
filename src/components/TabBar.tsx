@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ClipboardCheck, FilePlus2, GraduationCap, Home, Monitor, Plus, X } from "lucide-react";
+import { BarChart3, BookMarked, ClipboardCheck, FilePlus2, GraduationCap, Home, Monitor, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 const CREATE = [
   { href: "/app/quizzes/new", label: "Set an exam", sub: "Upload, paste or type questions", Icon: FilePlus2 },
   { href: "/app/hall", label: "Start exam hall", sub: "Run a CBT exam on lab computers", Icon: Monitor },
-  { href: "/app/lessons/new", label: "Add a lesson", sub: "AI makes notes, flashcards and exams", Icon: BookOpen },
+  { href: "/app/results", label: "Enter scores", sub: "CA and exam scores, report cards", Icon: BookMarked },
   { href: "/app/classes?new=1", label: "New class", sub: "Then add your class list", Icon: GraduationCap },
 ];
 
@@ -23,11 +23,11 @@ export default function TabBar() {
   useEffect(() => setOpen(false), [path]);
   const left = [
     { href: "/app", label: "Home", Icon: Home, active: path === "/app" },
-    { href: "/app/classes", label: "Classes", Icon: GraduationCap, active: path.startsWith("/app/classes") },
+    { href: "/app/classes", label: "Classes", Icon: GraduationCap, active: path.startsWith("/app/classes") && !/\/(gradebook|reports|sheet)/.test(path) },
   ];
   const right = [
-    { href: "/app/quizzes", label: "Exams", Icon: ClipboardCheck, active: path.startsWith("/app/quizzes") || path.startsWith("/app/hall") },
-    { href: "/app/lessons", label: "Lessons", Icon: BookOpen, active: path.startsWith("/app/lessons") },
+    { href: "/app/quizzes", label: "Exams", Icon: ClipboardCheck, active: path.startsWith("/app/quizzes") || path.startsWith("/app/hall") || path.startsWith("/app/lessons") },
+    { href: "/app/results", label: "Results", Icon: BarChart3, active: path.startsWith("/app/results") || /\/app\/classes\/[^/]+\/(gradebook|reports|sheet)/.test(path) },
   ];
   const Tab = ({ t }: { t: (typeof left)[number] }) => (
     <Link href={t.href} aria-current={t.active ? "page" : undefined}

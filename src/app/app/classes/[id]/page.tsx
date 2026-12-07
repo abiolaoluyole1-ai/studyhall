@@ -58,7 +58,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
       <div className="mx-auto max-w-6xl px-5 grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 mt-8">
         <section>
           <div className="flex items-end justify-between">
-            <h2 className="h-section text-2xl">Lessons</h2>
+            <h2 className="h-section text-2xl">Lesson notes</h2>
             <Link href={`/app/lessons/new?class=${cls.id}`} className="btn btn-primary btn-sm">Add a lesson</Link>
           </div>
           {!lessons?.length ? (
@@ -89,7 +89,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="h-section text-2xl">Students</h2>
             <div className="flex flex-wrap gap-2">
-              {students.length > 0 && <Link href={`/app/classes/${cls.id}/sheet`} className="btn btn-soft btn-sm">Result sheet</Link>}
+              {students.length > 0 && <Link href={`/app/classes/${cls.id}/reports`} className="btn btn-soft btn-sm">Report cards</Link>}
+              {students.length > 0 && <Link href={`/app/classes/${cls.id}/gradebook`} className="btn btn-ghost btn-sm">Scores</Link>}
               {students.length > 0 && <Link href={`/app/classes/${cls.id}/codes`} className="btn btn-ghost btn-sm">Exam numbers</Link>}
               <AddStudents classId={cls.id} />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipboardPaste, FileUp, PenLine, Sparkles, Upload } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
@@ -11,7 +12,7 @@ const MODES: { id: Mode; label: string; hint: string; Icon: typeof Upload }[] = 
   { id: "file", label: "Upload file", hint: "Word, Excel, CSV or PDF", Icon: FileUp },
   { id: "paste", label: "Paste", hint: "Copy from anywhere", Icon: ClipboardPaste },
   { id: "blank", label: "Type them", hint: "Write each question", Icon: PenLine },
-  { id: "lesson", label: "AI from a lesson", hint: "Drafted from your notes", Icon: Sparkles },
+  { id: "lesson", label: "AI from my notes", hint: "Questions drafted from your lesson notes", Icon: Sparkles },
 ];
 
 export default function NewExamForm({ classes, lessons, initialClass, initialMode }: Props) {
@@ -80,10 +81,11 @@ export default function NewExamForm({ classes, lessons, initialClass, initialMod
 
       {mode === "lesson" ? (
         <div className="card-lg p-5 space-y-4">
-          {!lessons.length ? <p className="text-sm text-muted">You haven&apos;t added any lessons yet. Add a lesson first, then come back.</p> : (
+          <Link href="/app/lessons/new" className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-brand-200 px-4 py-3 hover:bg-brand-50"><Upload size={18} className="text-brand-500" /><span><span className="block font-bold text-sm">Upload new notes</span><span className="block text-xs text-muted">PDF, Word or text. When it&apos;s ready, tap Make an exam on it.</span></span></Link>
+          {!lessons.length ? <p className="text-sm text-muted">No notes uploaded yet.</p> : (
             <>
               <div>
-                <label htmlFor={`${uid}-l`} className="text-sm font-semibold">Lesson</label>
+                <label htmlFor={`${uid}-l`} className="text-sm font-semibold">Or use notes you already uploaded</label>
                 <select id={`${uid}-l`} value={lessonId} onChange={(e) => setLessonId(e.target.value)} className="input mt-1.5">
                   <option value="">Choose a lesson…</option>
                   {classLessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
