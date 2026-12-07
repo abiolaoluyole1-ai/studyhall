@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, CircleDot, ClipboardCheck, Lock, Pencil, Plus, Send, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, CircleDot, ClipboardCheck, Copy, Lock, Pencil, Plus, Send, Sparkles, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -352,7 +352,15 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
           <section className="card-lg p-5">
             <h2 className="font-extrabold">Publishing</h2>
             {status === "draft" && <p className="text-sm text-muted mt-1">Draft: only you can see it.</p>}
-            {status === "published" && <p className="text-sm mt-1"><span className="badge badge-ok mr-1.5">Live</span>Students in <span className="font-semibold">{className || "the class"}</span> can take it.</p>}
+            {status === "published" && (
+              <>
+                <p className="text-sm mt-1"><span className="badge badge-ok mr-1.5">Live</span>Students in <span className="font-semibold">{className || "the class"}</span> see it in their portal.</p>
+                <button type="button" onClick={async () => {
+                  const url = `${window.location.origin}/q/${quiz.id}`;
+                  try { await navigator.clipboard.writeText(url); setMsg({ kind: "ok", text: "Student link copied" }); } catch { setMsg({ kind: "ok", text: url }); }
+                }} className="btn btn-soft btn-sm w-full mt-3"><Copy size={14} /> Copy student link</button>
+              </>
+            )}
             {status === "closed" && <p className="text-sm mt-1"><span className="badge badge-info mr-1.5">Closed</span>No new attempts. Results stay visible.</p>}
 
             <label htmlFor={`${uid}-cls`} className="block text-sm font-semibold mt-4">Class</label>

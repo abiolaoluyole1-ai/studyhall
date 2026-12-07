@@ -86,3 +86,11 @@ export function publishProblem(q: { class_id: string | null; questions: QuizQues
   if (!q.questions.length) return "Add at least one question.";
   return null;
 }
+
+/** Plain-language grade band for a percentage. */
+export function band(pct: number) {
+  if (pct >= 80) return { label: "Excellent", note: "Outstanding work. You really know this lesson.", tone: "ok" };
+  if (pct >= 60) return { label: "Good", note: "Solid work. Review the ones you missed to lock it in.", tone: "brand" };
+  if (pct >= 40) return { label: "Fair", note: "You're getting there. Go over the topics below.", tone: "sun" };
+  return { label: "Keep going", note: "This lesson needs another read. Start with the topics below.", tone: "crit" };
+}
