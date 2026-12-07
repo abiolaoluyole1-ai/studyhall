@@ -4,12 +4,13 @@ import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, CircleDot, Clipboar
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import QuizTabs from "./QuizTabs";
 import { QType, QuizQuestion, QuizSettings, sanitizeQuestion, TYPE_LABEL } from "@/lib/quizzes/types";
 
 interface Props {
   quiz: {
     id: string; title: string; status: "draft" | "published" | "closed"; class_id: string | null; lesson_id: string | null;
-    due_at: string | null; settings: QuizSettings; questions: QuizQuestion[]; attemptCount: number;
+    due_at: string | null; settings: QuizSettings; questions: QuizQuestion[]; attemptCount: number; submittedCount: number;
   };
   classes: { id: string; name: string }[];
   isNew: boolean;
@@ -270,6 +271,7 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
               onChange={(e) => { touch(setTitle)(e.target.value.replace(/\n/g, " ")); e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`; }}
               className="h-display text-3xl sm:text-5xl mt-2 w-full resize-none overflow-hidden bg-transparent outline-none rounded-xl -mx-2 px-2 py-1 hover:bg-white/60 focus:bg-white focus:ring-2 focus:ring-brand-400" />
             <p className="text-sm text-muted mt-1">{questions.length} questions{settings.time_limit_min ? ` · ${settings.time_limit_min} min` : " · no time limit"}{className ? ` · ${className}` : ""}{quiz.attemptCount ? ` · ${quiz.attemptCount} attempt${quiz.attemptCount === 1 ? "" : "s"}` : ""}</p>
+            <QuizTabs id={quiz.id} active="edit" submitted={quiz.submittedCount} />
           </div>
         </div>
       </section>
