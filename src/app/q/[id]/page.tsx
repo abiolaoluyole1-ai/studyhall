@@ -1,6 +1,7 @@
 import { ClipboardCheck, KeyRound, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getHall } from "@/lib/hall";
 import { loadStudentQuiz } from "@/lib/quizzes/attempt";
 import { getStudent } from "@/lib/student";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,6 +28,8 @@ function Gate({ title, body, children }: { title: string; body: string; children
 export default async function QuizPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const student = await getStudent();
+  const hall = await getHall();
+  if (!student && hall) redirect(`/hall/${hall.quizId}`);
   if (!student) {
     return (
       <Gate title="Join your class first" body="This quiz is for students in a class. Join with the code your teacher gave you, or come back with your student code.">
@@ -55,6 +58,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
       state={attempt?.submitted_at ? "retake" : attempt ? "resume" : "new"}
       lastScore={attempt?.submitted_at ? { score: attempt.score ?? 0, max: attempt.max_score ?? 0 } : null}
       studentName={student.display_name}
+      hall={!!hall}
     />
   );
 }

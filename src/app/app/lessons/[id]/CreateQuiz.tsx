@@ -46,7 +46,7 @@ export default function CreateQuiz({ lessonId }: { lessonId: string }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn btn-brand"><ClipboardCheck size={17} /> Create quiz</button>
+      <button onClick={() => setOpen(true)} className="btn btn-brand"><ClipboardCheck size={17} /> Make an exam</button>
       {open && (
         <div className="fixed inset-0 z-[70] grid items-end sm:place-items-center bg-navy/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="cq-title" onClick={() => !busy && setOpen(false)}>
           <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-6 shadow-card rise">
@@ -66,7 +66,7 @@ export default function CreateQuiz({ lessonId }: { lessonId: string }) {
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <h2 id="cq-title" className="text-xl font-extrabold tracking-tight">Create a quiz</h2>
+                  <h2 id="cq-title" className="text-xl font-extrabold tracking-tight">Make an exam from this lesson</h2>
                   <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid place-items-center w-9 h-9 rounded-full hover:bg-brand-50"><X size={18} /></button>
                 </div>
                 <p className="text-sm text-muted mt-1">The AI drafts questions from this lesson only. You approve them.</p>

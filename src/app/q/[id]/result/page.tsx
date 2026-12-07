@@ -1,7 +1,9 @@
 import { ArrowLeft, BookOpen, CheckCircle2, Clock, Eye, RotateCcw, XCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getHall } from "@/lib/hall";
 import { Answers, loadStudentQuiz } from "@/lib/quizzes/attempt";
+import HallDone from "./HallDone";
 import { band, correctText, QuizQuestion } from "@/lib/quizzes/types";
 import { getStudent } from "@/lib/student";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,6 +28,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const { data: a } = await createAdminClient().from("sh_attempts").select("*").eq("quiz_id", quiz.id).eq("student_id", student.id).maybeSingle();
   if (!a?.submitted_at) redirect(`/q/${id}`);
 
+  if (await getHall()) {
+    return <HallDone name={student.display_name} title={quiz.title} score={quiz.settings.show_answers ? { score: a.score ?? 0, max: a.max_score ?? 0 } : null} />;
+  }
   const answers = (a.answers || {}) as Answers;
   const results = (a.results || {}) as Record<string, boolean>;
   const score = a.score ?? 0;

@@ -1,90 +1,100 @@
-import { BookOpen, ClipboardCheck, GraduationCap, Users } from "lucide-react";
+import { BarChart3, BookOpen, ChevronRight, ClipboardCheck, FilePlus2, GraduationCap, Monitor, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTeacher } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import CreateClass from "./CreateClass";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Classes" };
+export const metadata = { title: "Home" };
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Lagos" }).format(new Date()));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
+const ACTIONS = [
+  { href: "/app/quizzes/new", title: "Set an exam", sub: "Upload, paste or type questions", Icon: FilePlus2, tone: "bg-navy text-white", icon: "bg-sun text-navy" },
+  { href: "/app/hall", title: "Start exam hall", sub: "Run a CBT exam in the lab", Icon: Monitor, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
+  { href: "/app/lessons/new", title: "Add a lesson", sub: "AI makes notes, flashcards, exams", Icon: BookOpen, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
+  { href: "/app/classes?new=1", title: "New class", sub: "Then add your class list", Icon: GraduationCap, tone: "bg-white", icon: "bg-brand-50 text-brand-500" },
+];
+
 export default async function TeacherHome() {
   const t = await getTeacher();
   if (!t) redirect("/login?next=/app");
   const db = createAdminClient();
   const ws = t.workspace.id;
-  const [{ data: classes }, { count: lessons }, { count: quizzes }] = await Promise.all([
-    db.from("sh_classes").select("id,name,subject,join_code,created_at,sh_enrollments(count),sh_quizzes(count)").eq("workspace_id", ws).eq("archived", false).order("created_at", { ascending: false }),
-    db.from("sh_lessons").select("id", { count: "exact", head: true }).eq("workspace_id", ws),
-    db.from("sh_quizzes").select("id", { count: "exact", head: true }).eq("workspace_id", ws),
+  const [{ data: live }, { data: drafts }, { count: classCount }, { data: enr }] = await Promise.all([
+    db.from("sh_quizzes").select("id,title,subject,sh_classes(name),sh_attempts(submitted_at)").eq("workspace_id", ws).eq("status", "published").order("published_at", { ascending: false }).limit(8),
+    db.from("sh_quizzes").select("id,title,gen_status,sh_questions(count)").eq("workspace_id", ws).eq("status", "draft").order("created_at", { ascending: false }).limit(4),
+    db.from("sh_classes").select("id", { count: "exact", head: true }).eq("workspace_id", ws).eq("archived", false),
+    db.from("sh_classes").select("sh_enrollments(count)").eq("workspace_id", ws).eq("archived", false),
     db.from("sh_profiles").update({ last_active_at: new Date().toISOString() }).eq("id", t.id),
   ]);
-  type Row = { id: string; name: string; subject: string | null; join_code: string; sh_enrollments: { count: number }[]; sh_quizzes: { count: number }[] };
-  const rows = (classes || []) as unknown as Row[];
-  const students = rows.reduce((n, c) => n + (c.sh_enrollments?.[0]?.count ?? 0), 0);
+  type Live = { id: string; title: string; subject: string | null; sh_classes: { name: string } | null; sh_attempts: { submitted_at: string | null }[] };
+  type Draft = { id: string; title: string; gen_status: string | null; sh_questions: { count: number }[] };
+  const students = ((enr || []) as unknown as { sh_enrollments: { count: number }[] }[]).reduce((n, c) => n + (c.sh_enrollments?.[0]?.count ?? 0), 0);
   const first = t.name?.split(" ")[0] || t.email?.split("@")[0];
 
   return (
-    <div>
+    <div className="pb-10">
       <section className="glow-hero">
-        <div className="mx-auto max-w-6xl px-5 pt-8 pb-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 rise">
-            <div>
-              <p className="text-sm font-semibold text-muted">{greeting()},</p>
-              <h1 className="h-display text-4xl sm:text-5xl mt-1 capitalize">{first}</h1>
-              <p className="text-sm text-muted mt-1">{t.workspace.name}</p>
-            </div>
-            <CreateClass />
-          </div>
-          <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {[
-              { Icon: GraduationCap, label: "Classes", value: rows.length, href: "#classes" },
-              { Icon: Users, label: "Students", value: students, href: "#classes" },
-              { Icon: BookOpen, label: "Lessons", value: lessons ?? 0, href: "/app/lessons" },
-              { Icon: ClipboardCheck, label: "Quizzes", value: quizzes ?? 0, href: "/app/quizzes" },
-            ].map(({ Icon, label, value, href }) => (
-              <Link key={label} href={href} className="card p-4 sm:p-5 hover:shadow-card transition">
-                <span className="flex items-center gap-2 text-sm font-semibold text-muted"><span className="grid place-items-center w-8 h-8 rounded-xl bg-brand-50 text-brand-500"><Icon size={16} /></span>{label}</span>
-                <span className="block mt-3 text-3xl font-extrabold tracking-tight tnum">{value}</span>
+        <div className="mx-auto max-w-6xl px-5 pt-7 pb-7 rise">
+          <p className="text-sm font-semibold text-muted">{greeting()},</p>
+          <h1 className="h-display text-4xl sm:text-5xl mt-1 capitalize">{first}</h1>
+          <p className="text-sm text-muted mt-1">{t.workspace.name} · {classCount ?? 0} classes · {students} students</p>
+          <h2 className="sr-only">What do you want to do?</h2>
+          <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {ACTIONS.map(({ href, title, sub, Icon, tone, icon }) => (
+              <Link key={href} href={href} className={`rounded-[24px] border border-line p-4 sm:p-5 shadow-sm hover:-translate-y-0.5 hover:shadow-card transition ${tone}`}>
+                <span className={`grid place-items-center w-11 h-11 rounded-2xl ${icon}`}><Icon size={21} /></span>
+                <span className="block mt-3 font-extrabold leading-tight">{title}</span>
+                <span className={`block text-xs mt-1 ${tone.includes("navy") ? "text-white/65" : "text-muted"}`}>{sub}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-5" id="classes">
-        <h2 className="h-section text-2xl mt-8">Your classes</h2>
-        {rows.length === 0 ? (
-          <div className="card-lg mt-4 p-10 text-center">
-            <span className="inline-grid place-items-center w-16 h-16 rounded-3xl bg-brand-50 text-brand-500"><GraduationCap size={28} /></span>
-            <p className="mt-5 text-xl font-extrabold tracking-tight">Create your first class</p>
-            <p className="mt-1 text-muted max-w-sm mx-auto">You&apos;ll get a join code. Students type it in with their name, with no sign-up needed.</p>
-            <div className="mt-6"><CreateClass /></div>
-          </div>
-        ) : (
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {rows.map((c) => (
-              <Link key={c.id} href={`/app/classes/${c.id}`} className="card-lg p-6 hover:-translate-y-0.5 transition block">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-400 to-navy text-white font-extrabold">{c.name.slice(0, 1).toUpperCase()}</span>
-                  <span className="badge badge-sun font-mono tracking-wider">{c.join_code}</span>
-                </div>
-                <p className="mt-4 text-lg font-extrabold tracking-tight">{c.name}</p>
-                <p className="text-sm text-muted">{c.subject || "No subject"}</p>
-                <div className="mt-4 flex gap-4 text-sm font-semibold text-ink-2">
-                  <span className="inline-flex items-center gap-1.5"><Users size={15} className="text-brand-500" /> {c.sh_enrollments?.[0]?.count ?? 0} students</span>
-                  <span className="inline-flex items-center gap-1.5"><ClipboardCheck size={15} className="text-brand-500" /> {c.sh_quizzes?.[0]?.count ?? 0} quizzes</span>
-                </div>
-              </Link>
-            ))}
-            <CreateClass variant="card" />
-          </div>
-        )}
+      <div className="mx-auto max-w-6xl px-5 mt-8 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8">
+        <section>
+          <div className="flex items-center justify-between"><h2 className="h-section text-2xl">Live exams</h2><Link href="/app/quizzes" className="text-sm font-bold text-brand-600">All exams</Link></div>
+          {!live?.length ? (
+            <div className="card mt-4 p-6 text-sm text-muted">No live exams. <Link href="/app/quizzes/new" className="font-bold text-brand-600">Set one</Link> and publish it to a class, and results appear here.</div>
+          ) : (
+            <ul className="mt-4 card divide-y divide-line">
+              {(live as unknown as Live[]).map((q) => {
+                const done = q.sh_attempts.filter((a) => a.submitted_at).length;
+                const writing = q.sh_attempts.length - done;
+                return (
+                  <li key={q.id}>
+                    <Link href={`/app/quizzes/${q.id}/results`} className="flex items-center gap-3 px-5 py-4 hover:bg-brand-50/40">
+                      <span className="grid place-items-center w-10 h-10 rounded-2xl bg-ok-bg text-ok shrink-0"><BarChart3 size={18} /></span>
+                      <span className="flex-1 min-w-0"><span className="block font-bold truncate">{q.title}</span><span className="block text-xs text-muted truncate">{[q.subject, q.sh_classes?.name].filter(Boolean).join(" · ")}</span></span>
+                      <span className="text-right shrink-0"><span className="block text-sm font-extrabold tnum">{done} done</span>{writing > 0 && <span className="block text-[11px] font-bold text-brand-500">{writing} writing</span>}</span>
+                      <ChevronRight size={18} className="text-muted" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <section>
+          <h2 className="h-section text-2xl">Drafts</h2>
+          {!drafts?.length ? <p className="card mt-4 p-6 text-sm text-muted">Nothing waiting. Exams you haven&apos;t published yet show up here.</p> : (
+            <ul className="mt-4 card divide-y divide-line">
+              {(drafts as unknown as Draft[]).map((q) => (
+                <li key={q.id}><Link href={`/app/quizzes/${q.id}`} className="flex items-center gap-3 px-5 py-4 hover:bg-brand-50/40">
+                  <ClipboardCheck size={18} className="text-brand-500 shrink-0" />
+                  <span className="flex-1 min-w-0 font-semibold truncate">{q.title}</span>
+                  <span className="badge badge-sun">{q.gen_status === "generating" ? "Drafting…" : `${q.sh_questions?.[0]?.count ?? 0} Qs`}</span>
+                </Link></li>
+              ))}
+            </ul>
+          )}
+          <Link href="/app/classes" className="mt-4 card p-5 flex items-center gap-3 hover:bg-brand-50/40"><Users size={18} className="text-brand-500" /><span className="flex-1 font-bold">Classes and students</span><ChevronRight size={18} className="text-muted" /></Link>
+        </section>
       </div>
     </div>
   );

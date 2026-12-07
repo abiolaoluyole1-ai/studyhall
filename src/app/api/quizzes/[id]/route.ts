@@ -102,7 +102,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (!questions.length && quiz.status !== "draft") return NextResponse.json({ error: "A published quiz needs at least one question." }, { status: 400 });
   }
 
-  const { error } = await db.from("sh_quizzes").update({ title, class_id: classId, due_at: dueAt, settings: sanitizeSettings(b.settings ?? quiz.settings) }).eq("id", quiz.id);
+  const subject = b.subject !== undefined ? (String(b.subject || "").replace(/\s+/g, " ").trim().slice(0, 60) || null) : quiz.subject;
+  const { error } = await db.from("sh_quizzes").update({ title, subject, class_id: classId, due_at: dueAt, settings: sanitizeSettings(b.settings ?? quiz.settings) }).eq("id", quiz.id);
   if (error) return NextResponse.json({ error: "Couldn't save the quiz." }, { status: 500 });
 
   if (Array.isArray(b.questions) && !locked) {

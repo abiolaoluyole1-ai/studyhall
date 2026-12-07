@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTeacher } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import AddStudents from "./AddStudents";
 import AskToggle from "./AskToggle";
 import ShareCode from "./ShareCode";
 
@@ -24,18 +25,18 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const { data: cls } = await db.from("sh_classes").select("*").eq("id", id).maybeSingle();
   if (!cls || cls.workspace_id !== t.workspace.id) notFound();
   const [{ data: enr }, { data: lessons }, { data: quizzes }] = await Promise.all([
-    db.from("sh_enrollments").select("joined_at, sh_students(id,display_name,last_seen_at)").eq("class_id", id).order("joined_at", { ascending: false }),
+    db.from("sh_enrollments").select("joined_at, sh_students(id,display_name,student_code,last_seen_at)").eq("class_id", id).order("joined_at", { ascending: false }),
     db.from("sh_lessons").select("id,title,status,created_at").eq("class_id", id).order("created_at", { ascending: false }),
     db.from("sh_quizzes").select("id,title,status,due_at").eq("class_id", id).order("created_at", { ascending: false }),
   ]);
-  type S = { joined_at: string; sh_students: { id: string; display_name: string; last_seen_at: string | null } };
-  const students = (enr || []) as unknown as S[];
+  type S = { joined_at: string; sh_students: { id: string; display_name: string; student_code: string; last_seen_at: string | null } };
+  const students = ((enr || []) as unknown as S[]).filter((e) => e.sh_students);
 
   return (
     <div>
       <section className="glow-hero">
         <div className="mx-auto max-w-6xl px-5 pt-6 pb-8 rise">
-          <Link href="/app" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Classes</Link>
+          <Link href="/app/classes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Classes</Link>
           <div className="mt-4 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 items-center">
             <div>
               <p className="eyebrow">{cls.subject || "Class"}</p>
@@ -43,7 +44,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               <div className="mt-5 flex flex-wrap gap-2">
                 <span className="badge badge-brand !text-sm !px-3 !py-1.5"><Users size={14} /> {students.length} students</span>
                 <span className="badge badge-brand !text-sm !px-3 !py-1.5"><BookOpen size={14} /> {lessons?.length ?? 0} lessons</span>
-                <span className="badge badge-brand !text-sm !px-3 !py-1.5"><ClipboardCheck size={14} /> {quizzes?.length ?? 0} quizzes</span>
+                <span className="badge badge-brand !text-sm !px-3 !py-1.5"><ClipboardCheck size={14} /> {quizzes?.length ?? 0} exams</span>
               </div>
             </div>
             <div>
@@ -57,7 +58,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
       <div className="mx-auto max-w-6xl px-5 grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-6 mt-8">
         <section>
           <div className="flex items-end justify-between">
-            <h2 className="h-section text-2xl">Lessons & quizzes</h2>
+            <h2 className="h-section text-2xl">Lessons</h2>
             <Link href={`/app/lessons/new?class=${cls.id}`} className="btn btn-primary btn-sm">Add a lesson</Link>
           </div>
           {!lessons?.length ? (
@@ -75,7 +76,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           )}
           {!!quizzes?.length && (
             <>
-              <h3 className="font-extrabold text-lg mt-8">Quizzes</h3>
+              <h3 className="font-extrabold text-lg mt-8">Exams</h3>
               <ul className="mt-3 card divide-y divide-line">
                 {quizzes.map((q) => (
                   <li key={q.id}><Link href={`/app/quizzes/${q.id}`} className="flex items-center gap-3 px-5 py-4 hover:bg-brand-50/40"><ClipboardCheck size={18} className="text-brand-500" /><span className="flex-1 min-w-0 font-semibold truncate">{q.title}</span><span className={`badge ${q.status === "published" ? "badge-ok" : q.status === "closed" ? "badge-info" : "badge-sun"}`}>{q.status === "published" ? "Live" : q.status === "closed" ? "Closed" : "Draft"}</span></Link></li>
@@ -85,19 +86,25 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           )}
         </section>
         <section>
-          <h2 className="h-section text-2xl">Students</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="h-section text-2xl">Students</h2>
+            <div className="flex flex-wrap gap-2">
+              {students.length > 0 && <Link href={`/app/classes/${cls.id}/codes`} className="btn btn-ghost btn-sm">Print exam numbers</Link>}
+              <AddStudents classId={cls.id} />
+            </div>
+          </div>
           {!students.length ? (
             <div className="card-lg mt-4 p-8 text-center">
               <span className="inline-grid place-items-center w-14 h-14 rounded-2xl bg-sun-bg text-[#9a6200]"><Users size={24} /></span>
               <p className="mt-4 font-bold">No students yet</p>
-              <p className="text-sm text-muted mt-1">Share the class code above. Students appear here as they join.</p>
+              <p className="text-sm text-muted mt-1">Add your class list (each student gets an exam number), or share the class code so students join on their phones.</p>
             </div>
           ) : (
             <ul className="mt-4 card divide-y divide-line">
-              {students.map(({ sh_students: s, joined_at }) => (
+              {students.map(({ sh_students: s }) => (
                 <li key={s.id} className="flex items-center gap-3 px-5 py-3.5">
                   <span className="grid place-items-center w-9 h-9 rounded-full bg-brand-50 text-brand-600 text-sm font-bold">{s.display_name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}</span>
-                  <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{s.display_name}</span><span className="block text-xs text-muted">Joined {ago(joined_at)} · last seen {ago(s.last_seen_at)}</span></span>
+                  <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{s.display_name}</span><span className="block text-xs text-muted">Exam no. <span className="font-mono font-bold text-ink">{s.student_code}</span> · last seen {ago(s.last_seen_at)}</span></span>
                 </li>
               ))}
             </ul>

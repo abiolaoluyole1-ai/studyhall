@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { QuizQuestion, QuizSettings, sanitizeSettings } from "./types";
 
 export interface TeacherQuiz {
-  id: string; workspace_id: string; class_id: string | null; lesson_id: string | null; title: string;
+  id: string; workspace_id: string; class_id: string | null; lesson_id: string | null; title: string; subject: string | null;
   status: "draft" | "published" | "closed"; settings: QuizSettings; due_at: string | null; published_at: string | null;
   created_at: string; gen_status: "generating" | "failed" | null; gen_error: string | null; questions: QuizQuestion[]; attemptCount: number; submittedCount: number;
 }

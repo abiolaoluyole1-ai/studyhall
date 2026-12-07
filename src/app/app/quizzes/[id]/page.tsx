@@ -8,10 +8,11 @@ import QuizEditor from "./QuizEditor";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit quiz" };
 
-export default async function QuizPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> }) {
+export default async function QuizPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string; imported?: string; skipped?: string; ai?: string }> }) {
   const { id } = await params;
   const t = await getTeacher();
   if (!t) redirect(`/login?next=/app/quizzes/${id}`);
+  const sp = await searchParams;
   const quiz = await loadTeacherQuiz(id, t.workspace.id);
   if (!quiz) notFound();
   const db = createAdminClient();
@@ -24,7 +25,7 @@ export default async function QuizPage({ params, searchParams }: { params: Promi
   }
   return (
     <div className="pb-10">
-      <QuizEditor key={quiz.id} quiz={quiz} classes={classes || []} lesson={lesson} isNew={(await searchParams).new === "1"} />
+      <QuizEditor key={quiz.id} quiz={quiz} classes={classes || []} lesson={lesson} isNew={sp.new === "1"} imported={sp.imported !== undefined ? { count: Number(sp.imported) || 0, skipped: (sp.skipped || "").split(",").filter(Boolean), ai: sp.ai === "1" } : null} />
     </div>
   );
 }

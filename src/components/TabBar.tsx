@@ -1,24 +1,33 @@
 "use client";
 
-import { BookOpen, ClipboardCheck, LayoutGrid, Plus, ShieldCheck } from "lucide-react";
+import { BookOpen, ClipboardCheck, FilePlus2, GraduationCap, Home, Monitor, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-/** Phone-only bottom navigation for teachers. */
-export default function TabBar({ isAdmin }: { isAdmin: boolean }) {
+const CREATE = [
+  { href: "/app/quizzes/new", label: "Set an exam", sub: "Upload, paste or type questions", Icon: FilePlus2 },
+  { href: "/app/hall", label: "Start exam hall", sub: "Run a CBT exam on lab computers", Icon: Monitor },
+  { href: "/app/lessons/new", label: "Add a lesson", sub: "AI makes notes, flashcards and exams", Icon: BookOpen },
+  { href: "/app/classes?new=1", label: "New class", sub: "Then add your class list", Icon: GraduationCap },
+];
+
+/** Phone-only bottom navigation for teachers: four places + one "create" button. */
+export default function TabBar() {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     document.body.classList.add("has-tabbar");
     return () => document.body.classList.remove("has-tabbar");
   }, []);
+  useEffect(() => setOpen(false), [path]);
   const left = [
-    { href: "/app", label: "Classes", Icon: LayoutGrid, active: path === "/app" || path.startsWith("/app/classes") },
-    { href: "/app/lessons", label: "Lessons", Icon: BookOpen, active: path.startsWith("/app/lessons") },
+    { href: "/app", label: "Home", Icon: Home, active: path === "/app" },
+    { href: "/app/classes", label: "Classes", Icon: GraduationCap, active: path.startsWith("/app/classes") },
   ];
   const right = [
-    { href: "/app/quizzes", label: "Quizzes", Icon: ClipboardCheck, active: path.startsWith("/app/quizzes") },
-    ...(isAdmin ? [{ href: "/admin", label: "Admin", Icon: ShieldCheck, active: path.startsWith("/admin") }] : []),
+    { href: "/app/quizzes", label: "Exams", Icon: ClipboardCheck, active: path.startsWith("/app/quizzes") || path.startsWith("/app/hall") },
+    { href: "/app/lessons", label: "Lessons", Icon: BookOpen, active: path.startsWith("/app/lessons") },
   ];
   const Tab = ({ t }: { t: (typeof left)[number] }) => (
     <Link href={t.href} aria-current={t.active ? "page" : undefined}
@@ -27,17 +36,33 @@ export default function TabBar({ isAdmin }: { isAdmin: boolean }) {
     </Link>
   );
   return (
-    <nav aria-label="App" className="md:hidden fixed inset-x-0 bottom-0 z-50 px-4" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <div className={`mx-auto max-w-md grid ${right.length === 2 ? "grid-cols-5" : "grid-cols-4"} items-center rounded-[28px] bg-navy px-2 py-2 shadow-[0_18px_40px_-12px_rgba(15,29,74,0.6)]`}>
-        {left.map((t) => <Tab key={t.href} t={t} />)}
-        <div className="grid place-items-center">
-          <Link href="/app/lessons/new" aria-label="Add a lesson"
-            className="-mt-9 grid place-items-center w-16 h-16 rounded-full bg-sun text-navy border-[5px] border-bg shadow-glow active:scale-95 transition-transform">
-            <Plus size={28} strokeWidth={2.6} />
-          </Link>
+    <>
+      {open && (
+        <div className="md:hidden fixed inset-0 z-[55] bg-navy/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Create" className="absolute inset-x-4 rise" style={{ bottom: "calc(104px + env(safe-area-inset-bottom))" }}>
+            <ul className="mx-auto max-w-md rounded-[28px] bg-white p-2 shadow-card">
+              {CREATE.map(({ href, label, sub, Icon }) => (
+                <li key={href}><Link href={href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-brand-50">
+                  <span className="grid place-items-center w-11 h-11 rounded-2xl bg-brand-50 text-brand-500 shrink-0"><Icon size={20} /></span>
+                  <span><span className="block font-bold">{label}</span><span className="block text-xs text-muted">{sub}</span></span>
+                </Link></li>
+              ))}
+            </ul>
+          </div>
         </div>
-        {right.map((t) => <Tab key={t.href} t={t} />)}
-      </div>
-    </nav>
+      )}
+      <nav aria-label="App" className="md:hidden fixed inset-x-0 bottom-0 z-[56] px-4" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto max-w-md grid grid-cols-5 items-center rounded-[28px] bg-navy px-2 py-2 shadow-[0_18px_40px_-12px_rgba(15,29,74,0.6)]">
+          {left.map((t) => <Tab key={t.href} t={t} />)}
+          <div className="grid place-items-center">
+            <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Close" : "Create something new"}
+              className="-mt-9 grid place-items-center w-16 h-16 rounded-full bg-sun text-navy border-[5px] border-bg shadow-glow active:scale-95 transition-transform">
+              {open ? <X size={26} strokeWidth={2.6} /> : <Plus size={28} strokeWidth={2.6} />}
+            </button>
+          </div>
+          {right.map((t) => <Tab key={t.href} t={t} />)}
+        </div>
+      </nav>
+    </>
   );
 }

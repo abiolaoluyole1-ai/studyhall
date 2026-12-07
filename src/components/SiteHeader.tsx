@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTeacher } from "@/lib/auth";
+import { getHall } from "@/lib/hall";
 import { getStudent } from "@/lib/student";
 import Logo from "./Logo";
 import NavLinks from "./NavLinks";
@@ -7,7 +8,8 @@ import TabBar from "./TabBar";
 import UserMenu from "./UserMenu";
 
 export default async function SiteHeader() {
-  const [teacher, student] = await Promise.all([getTeacher(), getStudent()]);
+  const [teacher, student, hall] = await Promise.all([getTeacher(), getStudent(), getHall()]);
+  if (hall) return null; // exam hall computers show only the exam
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line/70 bg-white/75 backdrop-blur-xl">
@@ -15,7 +17,7 @@ export default async function SiteHeader() {
           <Link href={teacher ? "/app" : student ? "/me" : "/"} aria-label="Studyhall home" className="rounded-xl"><Logo /></Link>
           {teacher ? (
             <div className="flex items-center gap-2">
-              <NavLinks isAdmin={teacher.isAdmin} />
+              <NavLinks />
               <UserMenu name={teacher.name} email={teacher.email} />
             </div>
           ) : (
@@ -31,7 +33,7 @@ export default async function SiteHeader() {
           )}
         </div>
       </header>
-      {teacher && <TabBar isAdmin={teacher.isAdmin} />}
+      {teacher && <TabBar />}
     </>
   );
 }

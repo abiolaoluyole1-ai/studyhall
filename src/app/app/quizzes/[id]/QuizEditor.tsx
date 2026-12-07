@@ -9,11 +9,12 @@ import { QType, QuizQuestion, QuizSettings, sanitizeQuestion, TYPE_LABEL } from 
 
 interface Props {
   quiz: {
-    id: string; title: string; status: "draft" | "published" | "closed"; class_id: string | null; lesson_id: string | null;
+    id: string; title: string; subject: string | null; status: "draft" | "published" | "closed"; class_id: string | null; lesson_id: string | null;
     due_at: string | null; settings: QuizSettings; questions: QuizQuestion[]; attemptCount: number; submittedCount: number;
   };
   classes: { id: string; name: string }[];
   isNew: boolean;
+  imported?: { count: number; skipped: string[]; ai: boolean } | null;
   lesson: { id: string; title: string } | null;
 }
 
@@ -158,11 +159,12 @@ function QuestionEdit({ q, onChange }: { q: QuizQuestion; onChange: (q: QuizQues
   );
 }
 
-export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
+export default function QuizEditor({ quiz, classes, isNew, lesson, imported }: Props) {
   const router = useRouter();
   const uid = useId();
   const [title, setTitle] = useState(quiz.title);
   const [classId, setClassId] = useState(quiz.class_id || "");
+  const [subject, setSubject] = useState(quiz.subject || "");
   const [due, setDue] = useState(toLocal(quiz.due_at));
   const [settings, setSettings] = useState<QuizSettings>(quiz.settings);
   const [questions, setQuestions] = useState<QuizQuestion[]>(quiz.questions);
@@ -210,7 +212,7 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
     setBusy("save");
     const r = await fetch(`/api/quizzes/${quiz.id}`, {
       method: "PATCH", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ title, class_id: classId || null, due_at: due ? new Date(due).toISOString() : null, settings, ...(locked ? {} : { questions }) }),
+      body: JSON.stringify({ title, subject, class_id: classId || null, due_at: due ? new Date(due).toISOString() : null, settings, ...(locked ? {} : { questions }) }),
     });
     const d = await r.json().catch(() => ({}));
     setBusy(null);
@@ -263,10 +265,10 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
     <>
       <section className="glow-hero">
         <div className="mx-auto max-w-6xl px-5 pt-6 pb-7">
-          <Link href={lesson ? `/app/lessons/${lesson.id}` : "/app/quizzes"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> {lesson ? lesson.title : "Quizzes"}</Link>
+          <Link href={lesson ? `/app/lessons/${lesson.id}` : "/app/quizzes"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> {lesson ? lesson.title : "Exams"}</Link>
           <div className="mt-4 rise">
-            <p className="eyebrow"><ClipboardCheck size={15} /> Quiz {statusBadge}</p>
-            <label htmlFor={`${uid}-title`} className="sr-only">Quiz title</label>
+            <p className="eyebrow"><ClipboardCheck size={15} /> {subject || "Exam"} {statusBadge}</p>
+            <label htmlFor={`${uid}-title`} className="sr-only">Exam title</label>
             <textarea id={`${uid}-title`} rows={1} value={title} maxLength={120} ref={(el) => { if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; } }}
               onChange={(e) => { touch(setTitle)(e.target.value.replace(/\n/g, " ")); e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`; }}
               className="h-display text-3xl sm:text-5xl mt-2 w-full resize-none overflow-hidden bg-transparent outline-none rounded-xl -mx-2 px-2 py-1 hover:bg-white/60 focus:bg-white focus:ring-2 focus:ring-brand-400" />
@@ -282,6 +284,15 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
             <div className="card p-4 mb-4 flex gap-3 items-start border-brand-200 bg-brand-50/60 rise">
               <Sparkles size={20} className="text-brand-500 shrink-0 mt-0.5" />
               <p className="text-sm"><span className="font-bold">Your draft is ready.</span> Check each question, tap the pencil to change anything, then publish it to your class.</p>
+            </div>
+          )}
+          {imported && !dirty && (
+            <div className={`card p-4 mb-4 flex gap-3 items-start rise ${imported.skipped.length ? "border-sun/50 bg-sun-bg" : "border-ok/40 bg-ok-bg"}`}>
+              <CheckCircle2 size={20} className={imported.skipped.length ? "text-[#9a6200] shrink-0 mt-0.5" : "text-ok shrink-0 mt-0.5"} />
+              <p className="text-sm">
+                {imported.count ? <><span className="font-bold">{imported.count} question{imported.count === 1 ? "" : "s"} imported{imported.ai ? " by the AI" : ""}.</span> Check the correct answers (green), then choose a class and publish.</> : <><span className="font-bold">Your exam is ready for questions.</span> Use the buttons below to add them.</>}
+                {imported.skipped.length > 0 && <> <span className="font-bold">Skipped: question{imported.skipped.length === 1 ? "" : "s"} {imported.skipped.join(", ")}</span>, because they had no answer or no options. Add them below.</>}
+              </p>
             </div>
           )}
           {locked && (
@@ -371,6 +382,9 @@ export default function QuizEditor({ quiz, classes, isNew, lesson }: Props) {
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             {!classes.length && <p className="text-xs text-muted mt-1">Create a class first from the Classes page.</p>}
+
+            <label htmlFor={`${uid}-subj`} className="block text-sm font-semibold mt-4">Subject</label>
+            <input id={`${uid}-subj`} value={subject} maxLength={60} onChange={(e) => touch(setSubject)(e.target.value)} className="input mt-1.5" placeholder="e.g. Basic Science" />
 
             <label htmlFor={`${uid}-due`} className="block text-sm font-semibold mt-4">Due date <span className="font-normal text-muted">(optional)</span></label>
             <div className="mt-1.5 flex gap-2">

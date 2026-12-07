@@ -19,7 +19,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
     <div className="pb-12">
       <section className="glow-hero">
         <div className="mx-auto max-w-6xl px-5 pt-6 pb-6">
-          <Link href="/app/quizzes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Quizzes</Link>
+          <Link href="/app/quizzes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Exams</Link>
           <div className="mt-4 rise">
             <p className="eyebrow"><ClipboardCheck size={15} /> {r.className || "Quiz"} {r.quiz.status === "published" ? <span className="badge badge-ok">Live</span> : r.quiz.status === "closed" ? <span className="badge badge-info">Closed</span> : <span className="badge badge-sun">Draft</span>}</p>
             <h1 className="h-display text-3xl sm:text-5xl mt-2">{r.quiz.title}</h1>

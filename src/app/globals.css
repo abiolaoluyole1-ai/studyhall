@@ -168,3 +168,10 @@ body {
 @media (min-width: 768px) { .has-tabbar { padding-bottom: 0; } }
 
 details > summary::-webkit-details-marker { display: none; }
+
+/* printing (exam number slips, result sheets): only the page content */
+@media print {
+  body > header, nav[aria-label="App"], footer { display: none !important; }
+  body.has-tabbar { padding-bottom: 0 !important; }
+  @page { margin: 12mm; }
+}

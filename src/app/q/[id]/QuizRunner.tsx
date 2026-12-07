@@ -14,12 +14,13 @@ interface Props {
   state: "new" | "resume" | "retake";
   lastScore: { score: number; max: number } | null;
   studentName: string;
+  hall?: boolean;
 }
 
 const LETTERS = "ABCDEF";
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
 
-export default function QuizRunner({ quiz, state, lastScore, studentName }: Props) {
+export default function QuizRunner({ quiz, state, lastScore, studentName, hall }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<"intro" | "loading" | "running" | "review" | "submitting">("intro");
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +153,9 @@ export default function QuizRunner({ quiz, state, lastScore, studentName }: Prop
       <section className="min-h-[85vh] bg-navy text-white relative overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-[0.07] pointer-events-none" />
         <div className="relative mx-auto max-w-lg px-5 pt-8 pb-16">
-          <Link href="/me" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-white"><ArrowLeft size={16} /> My classes</Link>
+          {hall ? (
+            <form action="/api/hall/next" method="post"><button className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-white"><ArrowLeft size={16} /> Not {studentName.split(" ")[0]}? Go back</button></form>
+          ) : <Link href="/me" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-white"><ArrowLeft size={16} /> My classes</Link>}
           <p className="mt-8 text-sm font-semibold text-sun">{quiz.className}</p>
           <h1 className="h-display text-4xl sm:text-5xl mt-2">{quiz.title}</h1>
           <div className="mt-6 grid grid-cols-3 gap-2 text-center">

@@ -51,7 +51,7 @@ export default async function StudentClass({ params }: { params: Promise<{ id: s
           </section>
           {!!quizzes?.length && (
             <section>
-              <h2 className="h-section text-2xl">Quizzes</h2>
+              <h2 className="h-section text-2xl">Exams &amp; tests</h2>
               <ul className="mt-4 card divide-y divide-line">
                 {quizzes.map((z) => {
                   const a = att.get(z.id);

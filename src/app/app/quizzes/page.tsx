@@ -5,7 +5,7 @@ import { getTeacher } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Quizzes" };
+export const metadata = { title: "Exams" };
 
 const FILTERS = [["all", "All"], ["draft", "Drafts"], ["published", "Live"], ["closed", "Closed"]] as const;
 
@@ -25,10 +25,11 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     <div>
       <section className="glow-hero">
         <div className="mx-auto max-w-6xl px-5 pt-8 pb-8 rise">
-          <p className="eyebrow"><ClipboardCheck size={15} /> Quizzes</p>
-          <h1 className="h-display text-4xl sm:text-5xl mt-2">Your quizzes</h1>
-          <p className="text-muted mt-2 max-w-lg">Create a quiz from any lesson. You review the AI&apos;s draft, then publish it to a class.</p>
-          <nav aria-label="Filter quizzes" className="mt-6 flex flex-wrap gap-2">
+          <p className="eyebrow"><ClipboardCheck size={15} /> Exams &amp; tests</p>
+          <h1 className="h-display text-4xl sm:text-5xl mt-2">Your exams</h1>
+          <p className="text-muted mt-2 max-w-lg">Set an exam from your own questions or a lesson, publish it to a class, then run it in the exam hall or on students&apos; phones.</p>
+          <div className="mt-5 flex flex-wrap gap-2"><Link href="/app/quizzes/new" className="btn btn-brand">Set an exam</Link><Link href="/app/hall" className="btn btn-ghost">Start exam hall</Link></div>
+          <nav aria-label="Filter exams" className="mt-6 flex flex-wrap gap-2">
             {FILTERS.map(([k, label]) => (
               <Link key={k} href={k === "all" ? "/app/quizzes" : `/app/quizzes?status=${k}`} data-active={filter === k} aria-current={filter === k ? "page" : undefined} className="chip">{label}</Link>
             ))}
@@ -41,8 +42,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           <div className="card-lg p-8 text-center max-w-lg mx-auto">
             <span className="inline-grid place-items-center w-14 h-14 rounded-2xl bg-brand-50 text-brand-500"><ClipboardCheck size={24} /></span>
             <p className="mt-4 font-bold">{filter === "all" ? "No quizzes yet" : "Nothing here"}</p>
-            <p className="text-sm text-muted mt-1">Open a lesson and tap <span className="font-semibold">Create quiz</span>. The AI drafts questions in about 20 seconds.</p>
-            <Link href="/app/lessons" className="btn btn-primary mt-6"><BookOpen size={16} /> Go to lessons</Link>
+            <p className="text-sm text-muted mt-1">Upload your own questions from Word or Excel, type them in, or let the AI draft them from a lesson.</p>
+            <Link href="/app/quizzes/new" className="btn btn-brand mt-6"><BookOpen size={16} /> Set an exam</Link>
           </div>
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

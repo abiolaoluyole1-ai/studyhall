@@ -4,9 +4,9 @@ import { Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function CreateClass({ variant = "button" }: { variant?: "button" | "card" }) {
+export default function CreateClass({ variant = "button", autoOpen = false }: { variant?: "button" | "card"; autoOpen?: boolean }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
   const [busy, setBusy] = useState(false);
