@@ -5,7 +5,7 @@ import { sampleById } from "@/lib/lessons/samples";
 import { assertWithinLimit, LimitError, recordUsage } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const t = await getTeacher();

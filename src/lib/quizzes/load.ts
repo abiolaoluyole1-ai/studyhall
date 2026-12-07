@@ -5,7 +5,7 @@ import { QuizQuestion, QuizSettings, sanitizeSettings } from "./types";
 export interface TeacherQuiz {
   id: string; workspace_id: string; class_id: string | null; lesson_id: string | null; title: string;
   status: "draft" | "published" | "closed"; settings: QuizSettings; due_at: string | null; published_at: string | null;
-  created_at: string; questions: QuizQuestion[]; attemptCount: number; submittedCount: number;
+  created_at: string; gen_status: "generating" | "failed" | null; gen_error: string | null; questions: QuizQuestion[]; attemptCount: number; submittedCount: number;
 }
 
 /** Loads a quiz with its questions for the teacher of its workspace (null when not theirs). */

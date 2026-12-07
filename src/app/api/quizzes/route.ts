@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getTeacher } from "@/lib/auth";
-import { assertWithinLimit, LimitError, recordUsage } from "@/lib/plans";
-import { Difficulty, draftQuestions } from "@/lib/quizzes/generate";
+import { assertWithinLimit, LimitError } from "@/lib/plans";
+import { fillQuiz } from "@/lib/quizzes/fill";
+import { Difficulty } from "@/lib/quizzes/generate";
 import { DEFAULT_SETTINGS, QType } from "@/lib/quizzes/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /** Creates a draft quiz from a lesson, with AI-drafted questions for the teacher to review. */
 export async function POST(req: Request) {
@@ -31,24 +32,13 @@ export async function POST(req: Request) {
     throw e;
   }
 
-  const concepts = ((lesson.concept_map as { nodes?: { label: string }[] })?.nodes || []).map((n) => n.label);
-  let draft;
-  try {
-    draft = await draftQuestions({ lessonId: lesson.id, title: lesson.title, concepts, count, types, difficulty, workspaceId: t.workspace.id });
-  } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 502 });
-  }
-
   const { data: quiz, error } = await db.from("sh_quizzes").insert({
-    workspace_id: t.workspace.id, class_id: lesson.class_id, lesson_id: lesson.id, title: draft.title,
+    workspace_id: t.workspace.id, class_id: lesson.class_id, lesson_id: lesson.id, title: `${lesson.title} quiz`.slice(0, 120),
     settings: { ...DEFAULT_SETTINGS, time_limit_min: Math.max(5, Math.min(60, Math.round(count * 1.5))) }, created_by: t.id,
+    gen_status: "generating", gen_options: { count, types, difficulty },
   }).select("id").single();
-  if (error || !quiz) return NextResponse.json({ error: "Couldn't save the quiz." }, { status: 500 });
-
-  await db.from("sh_questions").insert(draft.questions.map((q, i) => ({
-    id: q.id, quiz_id: quiz.id, position: i, type: q.type, prompt: q.prompt, options: q.options, answer: q.answer,
-    explanation: q.explanation, source_page: q.source_page, concept: q.concept,
-  })));
-  await recordUsage(t.workspace.id, "quiz_created", 1, { quiz: quiz.id, count: draft.questions.length });
+  if (error || !quiz) return NextResponse.json({ error: "Couldn't create the quiz." }, { status: 500 });
+  // drafting can take a while when Google is busy, so it runs after the response
+  after(() => fillQuiz(quiz.id));
   return NextResponse.json({ id: quiz.id });
 }

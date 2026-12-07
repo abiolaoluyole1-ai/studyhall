@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTeacher } from "@/lib/auth";
 import { loadTeacherQuiz } from "@/lib/quizzes/load";
 import { createAdminClient } from "@/lib/supabase/admin";
+import Drafting from "./Drafting";
 import QuizEditor from "./QuizEditor";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,9 @@ export default async function QuizPage({ params, searchParams }: { params: Promi
     db.from("sh_classes").select("id,name").eq("workspace_id", t.workspace.id).eq("archived", false).order("created_at", { ascending: false }),
     quiz.lesson_id ? db.from("sh_lessons").select("id,title").eq("id", quiz.lesson_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  if (quiz.gen_status) {
+    return <Drafting id={quiz.id} failed={quiz.gen_status === "failed"} error={quiz.gen_error} lesson={lesson} />;
+  }
   return (
     <div className="pb-10">
       <QuizEditor key={quiz.id} quiz={quiz} classes={classes || []} lesson={lesson} isNew={(await searchParams).new === "1"} />

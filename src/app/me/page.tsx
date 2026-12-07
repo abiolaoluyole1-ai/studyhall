@@ -112,7 +112,7 @@ export default async function StudentHome() {
         ) : (
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {rows.map(({ sh_classes: c }) => { const n = perClass(c.id); return (
-              <div key={c.id} className="card-lg p-6">
+              <Link key={c.id} href={`/me/class/${c.id}`} className="card-lg p-6 block hover:-translate-y-0.5 hover:shadow-md transition">
                 <span className="grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-400 to-navy text-white font-extrabold">{c.name.slice(0, 1).toUpperCase()}</span>
                 <p className="mt-4 text-lg font-extrabold tracking-tight">{c.name}</p>
                 <p className="text-sm text-muted">{c.subject || "Class"} · {c.sh_workspaces?.name}</p>
@@ -120,7 +120,8 @@ export default async function StudentHome() {
                   <span className="rounded-2xl bg-brand-50/70 px-3 py-2.5 font-semibold inline-flex items-center gap-2"><ClipboardCheck size={16} className="text-brand-500" /> {n.todo} to do</span>
                   <span className="rounded-2xl bg-brand-50/70 px-3 py-2.5 font-semibold inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-ok" /> {n.done} done</span>
                 </div>
-              </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600">Lessons and Ask the lesson <ChevronRight size={16} /></span>
+              </Link>
             ); })}
           </div>
         )}

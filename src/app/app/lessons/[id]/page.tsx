@@ -1,9 +1,12 @@
 import { AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, FileText, Layers, Network, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AskPanel from "@/components/lesson/AskPanel";
 import ConceptMap from "@/components/lesson/ConceptMap";
 import Flashcards from "@/components/lesson/Flashcards";
+import Summary from "@/components/lesson/Summary";
 import { getTeacher } from "@/lib/auth";
+import { askSuggestions } from "@/lib/student-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import CreateQuiz from "./CreateQuiz";
 import DeleteLesson from "./DeleteLesson";
@@ -11,22 +14,6 @@ import Processing from "./Processing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lesson" };
-
-/** Renders the AI summary: paragraphs and "- " bullet lines, no HTML injection. */
-function Summary({ text }: { text: string }) {
-  const blocks = text.split(/\n\s*\n/);
-  return (
-    <div className="space-y-3 text-ink-2 leading-relaxed">
-      {blocks.map((b, i) => {
-        const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (lines.every((l) => /^[-•*]\s+/.test(l))) {
-          return <ul key={i} className="space-y-1.5">{lines.map((l, j) => <li key={j} className="flex gap-2"><span className="text-brand-500 mt-1">•</span><span>{l.replace(/^[-•*]\s+/, "").replace(/\*\*/g, "")}</span></li>)}</ul>;
-        }
-        return <p key={i}>{b.replace(/\*\*/g, "")}</p>;
-      })}
-    </div>
-  );
-}
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -96,6 +83,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
                 </ul>
               </section>
             )}
+            <section className="lg:col-span-2">
+              <AskPanel lessonId={l.id} scopeLabel={`${l.title} (this is what your students see)`} suggestions={askSuggestions(terms, l.title)} />
+            </section>
             <section className="card-lg p-6 sm:p-7">
               <h2 className="font-extrabold text-lg flex items-center gap-2"><Sparkles size={18} className="text-brand-500" /> Summary</h2>
               <div className="mt-4"><Summary text={l.summary || ""} /></div>

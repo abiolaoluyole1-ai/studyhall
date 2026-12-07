@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTeacher } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import AskToggle from "./AskToggle";
 import ShareCode from "./ShareCode";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,10 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
                 <span className="badge badge-brand !text-sm !px-3 !py-1.5"><ClipboardCheck size={14} /> {quizzes?.length ?? 0} quizzes</span>
               </div>
             </div>
-            <ShareCode code={cls.join_code} className={cls.name} />
+            <div>
+              <ShareCode code={cls.join_code} className={cls.name} />
+              <AskToggle classId={cls.id} initial={cls.allow_ask} />
+            </div>
           </div>
         </div>
       </section>

@@ -15,10 +15,10 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const status = (await searchParams).status;
   const filter = FILTERS.some(([k]) => k === status) ? status! : "all";
   const db = createAdminClient();
-  let q = db.from("sh_quizzes").select("id,title,status,due_at,created_at,settings,sh_classes(name),sh_lessons(title),sh_questions(count),sh_attempts(count)").eq("workspace_id", t.workspace.id).order("created_at", { ascending: false }).limit(200);
+  let q = db.from("sh_quizzes").select("id,title,status,gen_status,due_at,created_at,settings,sh_classes(name),sh_lessons(title),sh_questions(count),sh_attempts(count)").eq("workspace_id", t.workspace.id).order("created_at", { ascending: false }).limit(200);
   if (filter !== "all") q = q.eq("status", filter);
   const { data } = await q;
-  type Row = { id: string; title: string; status: string; due_at: string | null; created_at: string; settings: { time_limit_min?: number }; sh_classes: { name: string } | null; sh_lessons: { title: string } | null; sh_questions: { count: number }[]; sh_attempts: { count: number }[] };
+  type Row = { id: string; title: string; status: string; gen_status: string | null; due_at: string | null; created_at: string; settings: { time_limit_min?: number }; sh_classes: { name: string } | null; sh_lessons: { title: string } | null; sh_questions: { count: number }[]; sh_attempts: { count: number }[] };
   const quizzes = (data || []) as unknown as Row[];
 
   return (
@@ -53,7 +53,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                 <li key={z.id}>
                   <Link href={`/app/quizzes/${z.id}`} className="card p-5 block h-full hover:shadow-md hover:-translate-y-0.5 transition">
                     <div className="flex items-start justify-between gap-3">
-                      <span className={`badge ${z.status === "published" ? "badge-ok" : z.status === "closed" ? "badge-info" : "badge-sun"}`}>{z.status === "published" ? "Live" : z.status === "closed" ? "Closed" : "Draft"}</span>
+                      {z.gen_status === "generating" ? <span className="badge badge-brand">Drafting…</span> : z.gen_status === "failed" ? <span className="badge badge-crit">Needs retry</span> : <span className={`badge ${z.status === "published" ? "badge-ok" : z.status === "closed" ? "badge-info" : "badge-sun"}`}>{z.status === "published" ? "Live" : z.status === "closed" ? "Closed" : "Draft"}</span>}
                       <span className="text-xs text-muted tnum">{n} Qs{z.settings?.time_limit_min ? ` · ${z.settings.time_limit_min} min` : ""}</span>
                     </div>
                     <p className="mt-3 font-extrabold text-lg leading-snug tracking-tight">{z.title}</p>

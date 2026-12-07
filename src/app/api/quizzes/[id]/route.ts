@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getTeacher } from "@/lib/auth";
 import { assertWithinLimit, LimitError, recordUsage } from "@/lib/plans";
+import { fillQuiz } from "@/lib/quizzes/fill";
 import { draftQuestions } from "@/lib/quizzes/generate";
 import { loadTeacherQuiz } from "@/lib/quizzes/load";
 import { publishProblem, QType, QuizQuestion, sanitizeQuestion, sanitizeSettings } from "@/lib/quizzes/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -32,6 +33,15 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const b = await req.json().catch(() => ({}));
   const db = createAdminClient();
 
+  // the first draft failed (e.g. Google was busy): try again in the background
+  if (b.action === "retry") {
+    if (quiz.gen_status !== "failed") return NextResponse.json({ error: "Nothing to retry." }, { status: 400 });
+    await db.from("sh_quizzes").update({ gen_status: "generating", gen_error: null }).eq("id", quiz.id);
+    after(() => fillQuiz(quiz.id));
+    return NextResponse.json({ ok: true });
+  }
+  if (quiz.gen_status === "generating") return NextResponse.json({ error: "The AI is still drafting this quiz. Wait a moment." }, { status: 409 });
+
   // AI: draft extra questions (returned to the editor, saved when the teacher saves)
   if (b.action === "more") {
     if (!quiz.lesson_id) return NextResponse.json({ error: "This quiz has no lesson to draw from." }, { status: 400 });
@@ -42,7 +52,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       const { data: lesson } = await db.from("sh_lessons").select("title,concept_map").eq("id", quiz.lesson_id).single();
       const concepts = ((lesson?.concept_map as { nodes?: { label: string }[] })?.nodes || []).map((n) => n.label);
       const avoid: string[] = (Array.isArray(b.existing) ? b.existing : quiz.questions.map((q) => q.prompt)).map(String);
-      const draft = await draftQuestions({ lessonId: quiz.lesson_id, title: lesson?.title || quiz.title, concepts, count: 5, types, difficulty: "mixed", workspaceId: t.workspace.id, avoid });
+      const draft = await draftQuestions({ lessonId: quiz.lesson_id, title: lesson?.title || quiz.title, concepts, count: 5, types, difficulty: "mixed", workspaceId: t.workspace.id, avoid, budgetMs: 160000 });
       return NextResponse.json({ questions: draft.questions });
     } catch (e) {
       return NextResponse.json({ error: (e as Error).message }, { status: e instanceof LimitError ? 400 : 502 });

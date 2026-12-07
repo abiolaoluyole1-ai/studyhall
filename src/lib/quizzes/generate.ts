@@ -37,7 +37,7 @@ function shuffleMcq(q: QuizQuestion): QuizQuestion {
 
 /** Drafts quiz questions grounded in the lesson. The teacher reviews them before publishing. */
 export async function draftQuestions(opts: {
-  lessonId: string; title: string; concepts: string[]; count: number; types: QType[]; difficulty: Difficulty; workspaceId: string; avoid?: string[];
+  lessonId: string; title: string; concepts: string[]; count: number; types: QType[]; difficulty: Difficulty; workspaceId: string; avoid?: string[]; budgetMs?: number;
 }): Promise<{ title: string; questions: QuizQuestion[] }> {
   const text = await lessonText(opts.lessonId);
   if (text.length < 200) throw new Error("This lesson has too little text to make a quiz.");
@@ -71,7 +71,7 @@ LESSON: ${opts.title}
 ${text}`;
 
   type Raw = { type: string; prompt: string; options?: string[]; correct_index?: number; correct?: boolean; accepted?: string[]; explanation?: string; source_page?: number; concept?: string };
-  const out = await generateJSON<{ title?: string; questions?: Raw[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "quiz", maxTokens: 12000, timeoutMs: 50000 });
+  const out = await generateJSON<{ title?: string; questions?: Raw[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "quiz", maxTokens: 12000, timeoutMs: 90000, budgetMs: opts.budgetMs ?? 150000 });
   const questions = (out.questions || [])
     .filter((r) => opts.types.includes(r.type as QType))
     .map((r) => sanitizeQuestion({

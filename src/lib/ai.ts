@@ -22,44 +22,60 @@ async function post(url: string, body: unknown, timeoutMs: number) {
   }
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * Asks Gemini for JSON. Tries fast models first with minimal "thinking"; falls back on errors.
+ * When Google is overloaded (429/500/503) it moves to the next model, then does a second
+ * round after a short wait, always within `budgetMs` so the server never gets cut off.
  * Every call is counted against the workspace's daily AI limit.
  */
-export async function generateJSON<T>(prompt: string, opts: { workspaceId: string | null; purpose: string; maxTokens?: number; timeoutMs?: number }): Promise<T> {
+export async function generateJSON<T>(prompt: string, opts: { workspaceId: string | null; purpose: string; maxTokens?: number; timeoutMs?: number; budgetMs?: number }): Promise<T> {
   const errors: string[] = [];
-  for (const model of GEN_MODELS) {
-    for (const withThinking of [true, false]) {
-      try {
-        const res = await post(`${API}/${model}:generateContent`, {
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.4,
-            maxOutputTokens: opts.maxTokens ?? 8192,
-            ...(withThinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
-          },
-        }, opts.timeoutMs ?? 55000);
-        if (res.status === 400 && withThinking) {
-          const body = await res.text();
-          if (/thinking/i.test(body)) continue; // model doesn't support thinkingLevel: retry without it
-          errors.push(`${model}: 400 ${body.slice(0, 120)}`);
+  const deadline = Date.now() + (opts.budgetMs ?? 100000);
+  const perCall = opts.timeoutMs ?? 55000;
+  const noThinking = new Set<string>();
+  for (let round = 0; round < 3; round++) {
+    if (round > 0) {
+      const wait = round * 4000;
+      if (Date.now() + wait + 8000 > deadline) break;
+      await sleep(wait);
+    }
+    for (const model of GEN_MODELS) {
+      const left = deadline - Date.now();
+      if (left < 8000) break;
+      for (const withThinking of noThinking.has(model) ? [false] : [true, false]) {
+        try {
+          const res = await post(`${API}/${model}:generateContent`, {
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.4,
+              maxOutputTokens: opts.maxTokens ?? 8192,
+              ...(withThinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
+            },
+          }, Math.min(perCall, deadline - Date.now() - 1000));
+          if (res.status === 400 && withThinking) {
+            const body = await res.text();
+            if (/thinking/i.test(body)) { noThinking.add(model); continue; } // model doesn't support thinkingLevel
+            errors.push(`${model}: 400 ${body.slice(0, 120)}`);
+            break;
+          }
+          if (!res.ok) { errors.push(`r${round} ${model}: ${res.status} ${(await res.text()).slice(0, 80)}`); break; }
+          const data = await res.json();
+          const text: string = data?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("") || "";
+          const parsed = JSON.parse(text.replace(/^```json\s*|\s*```$/g, "")) as T;
+          await recordUsage(opts.workspaceId, "ai_call", 1, { model, purpose: opts.purpose, tokens: data?.usageMetadata?.totalTokenCount ?? null, round });
+          return parsed;
+        } catch (e) {
+          errors.push(`r${round} ${model}: ${(e as Error).name === "AbortError" ? "timed out" : (e as Error).message.slice(0, 120)}`);
           break;
         }
-        if (!res.ok) { errors.push(`${model}: ${res.status} ${(await res.text()).slice(0, 120)}`); break; }
-        const data = await res.json();
-        const text: string = data?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("") || "";
-        const parsed = JSON.parse(text.replace(/^```json\s*|\s*```$/g, "")) as T;
-        await recordUsage(opts.workspaceId, "ai_call", 1, { model, purpose: opts.purpose, tokens: data?.usageMetadata?.totalTokenCount ?? null });
-        return parsed;
-      } catch (e) {
-        errors.push(`${model}: ${(e as Error).name === "AbortError" ? "timed out" : (e as Error).message.slice(0, 120)}`);
-        break;
       }
     }
   }
   await recordUsage(opts.workspaceId, "ai_error", 1, { purpose: opts.purpose, errors });
-  throw new Error("The AI service didn't respond. Please try again in a minute.");
+  throw new Error("Google's AI is very busy right now. Please try again in a minute.");
 }
 
 function normalize(v: number[]) {
@@ -74,7 +90,8 @@ export async function embed(texts: string[], task: "RETRIEVAL_DOCUMENT" | "RETRI
     const batch = texts.slice(i, i + 50);
     let done = false;
     const errors: string[] = [];
-    for (const model of EMBED_MODELS) {
+    for (const [attempt, model] of [...EMBED_MODELS, ...EMBED_MODELS, ...EMBED_MODELS].entries()) {
+      if (attempt > 0) await sleep(2500 * attempt); // busy service: wait a little, then retry
       // newer API shape first, then the older top-level fields
       for (const shape of ["config", "legacy"] as const) {
         const requests = batch.map((text) => ({
