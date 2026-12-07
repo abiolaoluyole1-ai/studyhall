@@ -65,7 +65,7 @@ export async function processLesson(lessonId: string, input: { kind: "file"; pat
     }
 
     // 2) study pack
-    const pack = await generateJSON<StudyPack>(packPrompt(lesson.title, pages), { workspaceId: lesson.workspace_id, purpose: "study_pack", timeoutMs: 90000, budgetMs: 200000 });
+    const pack = await generateJSON<StudyPack>(packPrompt(lesson.title, pages), { workspaceId: lesson.workspace_id, purpose: "study_pack", timeoutMs: 120000, budgetMs: 200000, hedgeMs: 25000 });
     const maxPage = pages.length;
     const fixPage = (p?: number) => (typeof p === "number" && p >= 1 && p <= maxPage ? Math.round(p) : null);
     const cards = (pack.flashcards || []).filter((c) => c.front && c.back).slice(0, 20);

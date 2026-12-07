@@ -64,7 +64,7 @@ ${excerpts}
 
 Return JSON only: {"covered": true, "answer": "...", "used": [1]}`;
 
-  const out = await generateJSON<{ covered?: boolean; answer?: string; used?: number[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "ask", maxTokens: 900, timeoutMs: 25000, budgetMs: 45000 });
+  const out = await generateJSON<{ covered?: boolean; answer?: string; used?: number[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "ask", maxTokens: 900, timeoutMs: 40000, budgetMs: 50000, hedgeMs: 7000 });
   const answer = String(out.answer || "").replace(/\[E?\d+\]/g, "").replace(/\*\*/g, "").trim().slice(0, 1500);
   const covered = out.covered !== false && answer.length > 0;
   const used = (Array.isArray(out.used) ? out.used : []).map(Number).filter((n) => n >= 1 && n <= chunks.length);

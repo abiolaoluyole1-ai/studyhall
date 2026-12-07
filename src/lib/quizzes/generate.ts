@@ -71,7 +71,7 @@ LESSON: ${opts.title}
 ${text}`;
 
   type Raw = { type: string; prompt: string; options?: string[]; correct_index?: number; correct?: boolean; accepted?: string[]; explanation?: string; source_page?: number; concept?: string };
-  const out = await generateJSON<{ title?: string; questions?: Raw[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "quiz", maxTokens: 12000, timeoutMs: 90000, budgetMs: opts.budgetMs ?? 150000 });
+  const out = await generateJSON<{ title?: string; questions?: Raw[] }>(prompt, { workspaceId: opts.workspaceId, purpose: "quiz", maxTokens: 12000, timeoutMs: 120000, budgetMs: opts.budgetMs ?? 150000, hedgeMs: 25000 });
   const questions = (out.questions || [])
     .filter((r) => opts.types.includes(r.type as QType))
     .map((r) => sanitizeQuestion({
