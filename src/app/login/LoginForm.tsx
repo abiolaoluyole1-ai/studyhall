@@ -119,7 +119,7 @@ export default function LoginForm({ next, initialError, initialMode, autoDemo = 
 
       <div className="mt-6 rounded-2xl bg-brand-50 border border-brand-100 p-4 flex items-center gap-3">
         <PlayCircle size={22} className="text-brand-600 shrink-0" />
-        <p className="text-sm flex-1"><span className="font-bold">Just looking?</span> <span className="text-muted">Open a demo classroom with lessons, quizzes and results.</span></p>
+        <p className="text-sm flex-1"><span className="font-bold">Just looking?</span> <span className="text-muted">Open the demo school: 24 students, 3 subjects and real results.</span></p>
         <button type="button" onClick={demo} disabled={!!busy} className="btn btn-brand btn-sm">{busy === "demo" ? "Opening…" : "Try demo"}</button>
       </div>
     </div>

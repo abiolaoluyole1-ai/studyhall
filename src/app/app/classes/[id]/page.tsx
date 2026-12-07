@@ -89,7 +89,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="h-section text-2xl">Students</h2>
             <div className="flex flex-wrap gap-2">
-              {students.length > 0 && <Link href={`/app/classes/${cls.id}/codes`} className="btn btn-ghost btn-sm">Print exam numbers</Link>}
+              {students.length > 0 && <Link href={`/app/classes/${cls.id}/sheet`} className="btn btn-soft btn-sm">Result sheet</Link>}
+              {students.length > 0 && <Link href={`/app/classes/${cls.id}/codes`} className="btn btn-ghost btn-sm">Exam numbers</Link>}
               <AddStudents classId={cls.id} />
             </div>
           </div>

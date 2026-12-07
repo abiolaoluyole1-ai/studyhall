@@ -9,8 +9,8 @@ import { Suspense } from "react";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://iblox-studyhall.vercel.app"),
-  title: { default: "Studyhall: turn lesson notes into quizzes", template: "%s · Studyhall" },
-  description: "Upload your lesson notes and Studyhall drafts quizzes, flashcards and summaries you approve. Students join with a code, and you see live results and the topics to re-teach.",
+  title: { default: "Studyhall: CBT exams and AI revision for schools", template: "%s · Studyhall" },
+  description: "Run term exams and tests on CBT, in the computer lab or on any phone. Upload your own questions or let AI draft them from lesson notes. Instant marking, result sheets with positions, and the topics to re-teach.",
 };
 
 export const viewport: Viewport = { themeColor: "#0f1d4a", width: "device-width", initialScale: 1 };
