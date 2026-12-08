@@ -100,7 +100,7 @@ export default function Gradebook({ classId, termId, subject, subjects, componen
       </div>
       <form onSubmit={addSubject} className="mt-2 flex items-center gap-2">
         <label htmlFor="new-sub" className="sr-only">Add a subject</label>
-        <input id="new-sub" value={newSub} onChange={(e) => setNewSub(e.target.value)} placeholder={subjects.length ? "Add another subject" : "e.g. Mathematics, English, Basic Science"} className="input !py-2 !text-sm w-0 min-w-0 flex-1 sm:flex-none sm:w-72" />
+        <input id="new-sub" value={newSub} onChange={(e) => setNewSub(e.target.value)} placeholder={subjects.length ? "Add another subject" : "e.g. Mathematics, English, Basic Science"} className="input !py-2 !text-sm !w-0 min-w-0 flex-1 sm:flex-none sm:!w-72" />
         <button disabled={busy === "subject" || newSub.trim().length < 2} className="btn btn-primary btn-sm shrink-0"><Plus size={15} /> Add</button>
       </form>
 
