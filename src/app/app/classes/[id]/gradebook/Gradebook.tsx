@@ -137,7 +137,7 @@ export default function Gradebook({ classId, termId, subject, subjects, componen
             <tbody>
               {students.map((s, i) => (
                 <tr key={s.id} className={i % 2 ? "bg-brand-50/40" : "bg-white"}>
-                  <td className={`sticky left-0 z-10 px-3 sm:px-4 py-2 max-w-[6.25rem] sm:max-w-none ${i % 2 ? "bg-[#f6f8ff]" : "bg-white"}`}><span className="block font-bold truncate sm:whitespace-nowrap text-[13px] sm:text-sm">{s.name}</span><span className="block text-[10px] sm:text-[11px] text-muted font-mono">{s.code}</span></td>
+                  <td className={`sticky left-0 z-10 px-3 sm:px-4 py-2 max-w-[6.25rem] sm:max-w-none ${i % 2 ? "bg-[var(--stripe)]" : "bg-white"}`}><span className="block font-bold truncate sm:whitespace-nowrap text-[13px] sm:text-sm">{s.name}</span><span className="block text-[10px] sm:text-[11px] text-muted font-mono">{s.code}</span></td>
                   {components.map((c) => {
                     const v = vals[s.id][c.key];
                     const fromExam = initial[s.id]?.[c.key]?.source === "exam" && String(initial[s.id]?.[c.key]?.score) === v;

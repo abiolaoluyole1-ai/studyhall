@@ -36,6 +36,8 @@ function DemoButtons({ dark = false }: { dark?: boolean }) {
   );
 }
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <>

@@ -45,7 +45,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ id: st
                 <tbody>
                   {sorted.map((r, i) => (
                     <tr key={r.student.id} className={i % 2 ? "bg-brand-50/40" : "bg-white"}>
-                      <td className={`sticky left-0 z-10 px-4 py-2.5 font-bold whitespace-nowrap ${i % 2 ? "bg-[#f6f8ff]" : "bg-white"}`}>{r.student.name}</td>
+                      <td className={`sticky left-0 z-10 px-4 py-2.5 font-bold whitespace-nowrap ${i % 2 ? "bg-[var(--stripe)]" : "bg-white"}`}>{r.student.name}</td>
                       {r.subjects.map((s) => <td key={s.subject} className={`px-3 py-2.5 text-center tnum font-semibold ${s.grade === "F" ? "text-crit" : ""}`}>{s.total ?? "ABS"}</td>)}
                       <td className="px-3 py-2.5 text-center font-extrabold tnum">{r.grandTotal}</td>
                       <td className="px-3 py-2.5 text-center font-extrabold tnum">{r.average ?? "–"}</td>

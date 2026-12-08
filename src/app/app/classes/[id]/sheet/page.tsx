@@ -46,7 +46,7 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
               <tbody>
                 {s.rows.map((r, i) => (
                   <tr key={r.id} className={i % 2 ? "bg-brand-50/40" : "bg-white"}>
-                    <td className={`sticky left-0 px-4 py-2.5 z-10 ${i % 2 ? "bg-[#f6f8ff]" : "bg-white"}`}><span className="block font-bold whitespace-nowrap">{r.name}</span><span className="block text-[11px] text-muted font-mono">{r.code}</span></td>
+                    <td className={`sticky left-0 px-4 py-2.5 z-10 ${i % 2 ? "bg-[var(--stripe)]" : "bg-white"}`}><span className="block font-bold whitespace-nowrap">{r.name}</span><span className="block text-[11px] text-muted font-mono">{r.code}</span></td>
                     {r.scores.map((x, k) => <td key={k} className={`px-3 py-2.5 text-center font-bold tnum ${tone(x)}`} title={r.raw[k] || "Absent"}>{x ?? "ABS"}</td>)}
                     <td className="px-3 py-2.5 text-center font-extrabold tnum">{r.avg ?? "–"}</td>
                     <td className="px-3 py-2.5 text-center font-extrabold">{r.position ? ordinal(r.position) : "–"}</td>

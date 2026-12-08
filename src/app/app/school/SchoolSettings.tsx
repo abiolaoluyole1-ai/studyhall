@@ -102,7 +102,7 @@ export default function SchoolSettings({ canManage, isDemo, school, staff }: { c
               {(["teacher", "admin"] as const).map((role) => (
                 <div key={role} className="space-y-1.5">
                   <button onClick={() => invite(role)} disabled={!!busy} className="btn btn-primary btn-sm w-full">{copied === role ? <><Check size={14} /> Link copied</> : <><Copy size={14} /> {role === "teacher" ? "Copy teacher invite link" : "Copy principal/admin link"}</>}</button>
-                  {links[role] && <a href={`https://wa.me/?text=${encodeURIComponent(`Join our school on Studyhall: ${links[role]}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm w-full"><MessageCircle size={14} /> Share on WhatsApp</a>}
+                  {links[role] && <a href={`https://wa.me/?text=${encodeURIComponent(`🏫 *${school.name}* on Studyhall\n\nYou're invited to join as ${role === "teacher" ? "a teacher" : "an admin"}.\n\n*How to join*\n1. Tap the link below\n2. Sign in with your email\n3. You'll be added to the school\n\n👉 ${links[role]}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm w-full"><MessageCircle size={14} /> Share on WhatsApp</a>}
                 </div>
               ))}
             </div>

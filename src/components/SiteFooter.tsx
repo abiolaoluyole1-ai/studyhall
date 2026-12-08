@@ -14,7 +14,7 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-6xl px-5 py-12 grid gap-8 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-3 text-sm text-muted max-w-xs">Turn lesson notes into quizzes, flashcards and study guides, and see exactly where your class needs help.</p>
+          <p className="mt-3 text-sm text-muted max-w-xs">CBT exams, instant marking and report cards for schools. Simple enough for any teacher.</p>
         </div>
         <div className="text-sm">
           <p className="font-bold mb-3">Product</p>

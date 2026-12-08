@@ -48,7 +48,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               </div>
             </div>
             <div>
-              <ShareCode code={cls.join_code} className={cls.name} />
+              <ShareCode code={cls.join_code} className={cls.name} school={t.workspace.name} />
               <AskToggle classId={cls.id} initial={cls.allow_ask} />
             </div>
           </div>

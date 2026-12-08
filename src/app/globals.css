@@ -1,33 +1,34 @@
 @import "tailwindcss";
 
-/* ───────── Studyhall design tokens: clean white + royal blue ───────── */
+/* ───────── Studyhall design tokens: exam paper, ink and highlighter ───────── */
 :root {
-  --bg: #f6f8fc;
-  --surface: #ffffff;
-  --ink: #0d1530;
-  --ink-2: #26304d;
-  --muted: #5f6b85;
-  --line: #e5e9f2;
-  --line-2: #d3dbea;
-  --brand-50: #eef3ff;
-  --brand-100: #dce6ff;
-  --brand-200: #b6caff;
-  --brand-400: #5d86ff;
-  --brand-500: #3461ff;
-  --brand-600: #2247d4;
-  --navy: #0f1d4a;
-  --navy-2: #091233;
-  --warn: #d98c0b;
-  --warn-bg: #fff5e0;
-  --sun: #ffb020;
-  --sun-bg: #fff4dc;
-  --ok: #12a46a;
-  --ok-bg: #e6f7ee;
-  --crit: #e0434b;
-  --crit-bg: #fdecec;
-  --shadow-sm: 0 1px 2px rgba(13, 21, 48, 0.05), 0 2px 8px -2px rgba(13, 21, 48, 0.06);
-  --shadow-md: 0 1px 2px rgba(13, 21, 48, 0.04), 0 12px 32px -12px rgba(13, 21, 48, 0.14);
-  --shadow-glow: 0 24px 60px -20px rgba(52, 97, 255, 0.45);
+  --bg: #f5f1e8;          /* exam paper */
+  --surface: #fffdf8;
+  --stripe: #faf6ec;
+  --ink: #17182b;
+  --ink-2: #34364d;
+  --muted: #6c6a78;
+  --line: #e6dfcf;
+  --line-2: #d6ccb6;
+  --brand-50: #eceefe;
+  --brand-100: #dcdffd;
+  --brand-200: #b9bef8;
+  --brand-400: #5c62e6;
+  --brand-500: #3d42cf;   /* ink blue */
+  --brand-600: #2f33a8;
+  --navy: #1b1c3d;        /* chalkboard ink */
+  --navy-2: #111228;
+  --warn: #c27c06;
+  --warn-bg: #fff4d6;
+  --sun: #ffd43b;         /* highlighter */
+  --sun-bg: #fff6cc;
+  --ok: #138a5a;
+  --ok-bg: #e3f4ea;
+  --crit: #d23b3b;        /* red pen */
+  --crit-bg: #fdeaea;
+  --shadow-sm: 0 1px 0 rgba(23, 24, 43, 0.06), 0 2px 6px -2px rgba(23, 24, 43, 0.06);
+  --shadow-md: 0 2px 0 rgba(23, 24, 43, 0.07), 0 14px 30px -16px rgba(23, 24, 43, 0.22);
+  --shadow-glow: 4px 4px 0 var(--ink);
 }
 
 @theme inline {
@@ -54,7 +55,8 @@
   --color-sun-bg: var(--sun-bg);
   --color-ok: var(--ok);
   --color-ok-bg: var(--ok-bg);
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --shadow-soft: var(--shadow-sm);
   --shadow-card: var(--shadow-md);
@@ -65,8 +67,8 @@ html { background: var(--bg); scroll-behavior: smooth; -webkit-tap-highlight-col
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  font-feature-settings: "ss01", "cv11";
+  font-family: "Figtree Variable", system-ui, sans-serif;
+  font-size: 1rem;
   text-rendering: optimizeLegibility;
 }
 ::selection { background: var(--brand-200); color: var(--ink); }
@@ -75,68 +77,68 @@ body {
 :focus-visible { outline: 3px solid var(--brand-400); outline-offset: 2px; border-radius: 10px; }
 
 /* ───────── Reusable pieces ───────── */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-sm); }
-.card-lg { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow-md); }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.card-lg { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-md); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  border-radius: 999px; font-weight: 600; font-size: 0.9rem; line-height: 1;
-  padding: 0.8rem 1.25rem; transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  white-space: nowrap; min-height: 44px;
+  border-radius: 12px; font-weight: 700; font-size: 0.95rem; line-height: 1;
+  padding: 0.85rem 1.3rem; transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease, color 0.15s ease;
+  white-space: nowrap; min-height: 46px; border: 1.5px solid transparent;
 }
-.btn:active { transform: scale(0.97); }
+.btn:active { transform: translate(2px, 2px); box-shadow: none !important; }
 .btn:disabled { opacity: 0.55; pointer-events: none; }
-.btn-primary { background: var(--navy); color: #fff; box-shadow: 0 8px 20px -8px rgba(15, 29, 74, 0.55); }
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 3px 3px 0 var(--sun); }
 .btn-primary:hover { background: var(--navy-2); }
-.btn-brand { background: var(--brand-500); color: #fff; box-shadow: 0 8px 20px -8px rgba(52, 97, 255, 0.6); }
+.btn-brand { background: var(--brand-500); color: #fff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 .btn-brand:hover { background: var(--brand-600); }
-.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
+.btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line-2); }
 .btn-ghost:hover { border-color: var(--ink); }
-.btn-soft { background: var(--brand-50); color: var(--navy); }
+.btn-soft { background: var(--brand-50); color: var(--brand-600); }
 .btn-soft:hover { background: var(--brand-100); }
 .btn-danger { background: var(--crit-bg); color: var(--crit); }
 .btn-danger:hover { background: var(--crit); color: #fff; }
-.btn-sm { padding: 0.55rem 0.95rem; font-size: 0.8rem; min-height: 36px; }
+.btn-sm { padding: 0.6rem 0.95rem; font-size: 0.85rem; min-height: 38px; border-radius: 10px; }
 
 .chip {
-  display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px;
-  padding: 0.45rem 0.9rem; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink-2); transition: all 0.15s ease; min-height: 36px;
+  display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;
+  padding: 0.5rem 0.95rem; font-size: 0.88rem; font-weight: 700; border: 1.5px solid var(--line-2);
+  background: var(--surface); color: var(--ink-2); transition: all 0.15s ease; min-height: 38px;
 }
-.chip:hover { border-color: var(--line-2); }
-.chip[aria-selected="true"], .chip[data-active="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-selected="true"], .chip[data-active="true"] { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: 2px 2px 0 var(--sun); }
 
-.badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; }
+.badge { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 6px; padding: 0.2rem 0.55rem; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.01em; }
 .badge-crit { background: var(--crit-bg); color: var(--crit); }
 .badge-warn { background: var(--warn-bg); color: var(--warn); }
-.badge-info { background: #eef1f7; color: var(--muted); }
+.badge-info { background: #efece4; color: var(--muted); }
 .badge-ok { background: var(--ok-bg); color: var(--ok); }
 .badge-brand { background: var(--brand-50); color: var(--brand-600); }
-.badge-sun { background: var(--sun-bg); color: #9a6200; }
+.badge-sun { background: var(--sun-bg); color: #8a5a00; }
 
 .input {
-  width: 100%; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px;
+  width: 100%; background: var(--surface); border: 1.5px solid var(--line-2); border-radius: 12px;
   padding: 0.85rem 1rem; font-size: 1rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s; min-height: 48px;
 }
-.input:focus { border-color: var(--brand-500); box-shadow: 0 0 0 4px rgba(52, 97, 255, 0.15); }
+.input:focus { border-color: var(--ink); box-shadow: 3px 3px 0 var(--sun); }
 
-.eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; font-weight: 700; color: var(--brand-600); letter-spacing: 0.02em; }
-.h-display { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
-.h-section { font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 800; color: var(--brand-600); letter-spacing: 0.06em; text-transform: uppercase; }
+.h-display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }
+.h-section { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 .tnum { font-variant-numeric: tabular-nums; }
+/* highlighter stroke behind a word */
+.hl { background: linear-gradient(transparent 58%, var(--sun) 58%, var(--sun) 92%, transparent 92%); padding: 0 0.12em; }
 
-/* Mint glow backgrounds */
+/* Ruled exam paper (with a red margin line) and chalkboard */
 .glow-hero {
-  background:
-    radial-gradient(60% 60% at 15% 10%, rgba(93, 134, 255, 0.28) 0%, rgba(93, 134, 255, 0) 60%),
-    radial-gradient(50% 50% at 90% 20%, rgba(182, 202, 255, 0.55) 0%, rgba(182, 202, 255, 0) 65%),
-    linear-gradient(180deg, #eaf0ff 0%, var(--bg) 100%);
+  background-color: #fbf8f0;
+  background-image:
+    linear-gradient(90deg, transparent 18px, rgba(210, 59, 59, 0.28) 18px, rgba(210, 59, 59, 0.28) 20px, transparent 20px),
+    linear-gradient(to bottom, rgba(61, 66, 207, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 34px;
+  border-bottom: 1.5px solid var(--line);
 }
-.glow-dark {
-  background:
-    radial-gradient(70% 90% at 85% 0%, rgba(93, 134, 255, 0.35) 0%, rgba(93, 134, 255, 0) 60%),
-    linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
-}
+.glow-dark { background: linear-gradient(160deg, #22234a 0%, var(--navy-2) 100%); }
 .dot-grid {
   background-image: radial-gradient(rgba(15, 29, 74, 0.12) 1px, transparent 1px);
   background-size: 18px 18px;
@@ -178,3 +180,11 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* never let one stray element make the whole page scroll sideways on phones */
 html, body { overflow-x: clip; }
+
+/* Phones: keep the red margin line clear of the text */
+@media (max-width: 640px) {
+  .glow-hero { background-image: linear-gradient(90deg, transparent 7px, rgba(210, 59, 59, 0.28) 7px, rgba(210, 59, 59, 0.28) 9px, transparent 9px), linear-gradient(to bottom, rgba(61, 66, 207, 0.08) 1px, transparent 1px); }
+}
+/* Big screens: scale everything up so it never looks tiny */
+@media (min-width: 1280px) { html { font-size: 17px; } }
+@media (min-width: 1600px) { html { font-size: 18px; } }
