@@ -93,16 +93,16 @@ export default function Gradebook({ classId, termId, subject, subjects, componen
 
   return (
     <div className="mx-auto max-w-6xl px-5 mt-6">
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" role="tablist" aria-label="Subjects">
+      <div className="relative flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" role="tablist" aria-label="Subjects">
         {subjects.map((s) => (
-          <Link key={s} href={`/app/classes/${classId}/gradebook?subject=${encodeURIComponent(s)}`} role="tab" aria-selected={s === subject} data-active={s === subject} className="chip whitespace-nowrap">{s}</Link>
+          <Link key={s} href={`/app/classes/${classId}/gradebook?subject=${encodeURIComponent(s)}`} role="tab" aria-selected={s === subject} data-active={s === subject} className="chip whitespace-nowrap shrink-0">{s}</Link>
         ))}
-        <form onSubmit={addSubject} className="flex items-center gap-1.5 shrink-0">
-          <label htmlFor="new-sub" className="sr-only">Add subject</label>
-          <input id="new-sub" value={newSub} onChange={(e) => setNewSub(e.target.value)} placeholder={subjects.length ? "Add subject" : "e.g. Mathematics, English, Basic Science"} className="input !py-2 !text-sm w-48 sm:w-64" />
-          <button disabled={busy === "subject"} aria-label="Add subject" className="grid place-items-center w-9 h-9 rounded-full bg-navy text-white shrink-0"><Plus size={16} /></button>
-        </form>
       </div>
+      <form onSubmit={addSubject} className="mt-2 flex items-center gap-2">
+        <label htmlFor="new-sub" className="sr-only">Add a subject</label>
+        <input id="new-sub" value={newSub} onChange={(e) => setNewSub(e.target.value)} placeholder={subjects.length ? "Add another subject" : "e.g. Mathematics, English, Basic Science"} className="input !py-2 !text-sm w-0 min-w-0 flex-1 sm:flex-none sm:w-72" />
+        <button disabled={busy === "subject" || newSub.trim().length < 2} className="btn btn-primary btn-sm shrink-0"><Plus size={15} /> Add</button>
+      </form>
 
       {!subject ? (
         <div className="card-lg p-8 mt-4 text-center"><p className="font-bold">Add the subjects this class offers</p><p className="text-sm text-muted mt-1">Type them above, separated by commas. Exams you set with a subject also show up here.</p></div>
@@ -110,16 +110,16 @@ export default function Gradebook({ classId, termId, subject, subjects, componen
         <div className="card-lg p-8 mt-4 text-center"><p className="font-bold">No students in this class yet</p><Link href={`/app/classes/${classId}`} className="btn btn-brand btn-sm mt-4">Add students</Link></div>
       ) : (
         <div className="card mt-3 overflow-x-auto">
-          <table className="w-full text-sm border-collapse min-w-[520px]">
+          <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="bg-navy text-white">
-                <th className="sticky left-0 z-10 bg-navy text-left px-4 py-3 font-bold">Student</th>
+                <th className="sticky left-0 z-10 bg-navy text-left px-3 sm:px-4 py-3 font-bold">Student</th>
                 {components.map((c) => (
-                  <th key={c.key} className="px-2 py-2 font-bold text-center relative">
+                  <th key={c.key} className="px-1 sm:px-2 py-2 font-bold text-center relative text-xs sm:text-sm">
                     <span className="block">{c.name}</span><span className="block text-[11px] text-white/60 font-semibold">/ {c.max}</span>
-                    <button onClick={() => setFill(fill === c.key ? null : c.key)} className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-2 py-0.5 text-[11px] font-bold"><Sparkles size={11} /> From exam</button>
+                    <button onClick={() => setFill(fill === c.key ? null : c.key)} aria-label={`Fill ${c.name} from a Studyhall exam`} className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold"><Sparkles size={11} /><span className="hidden sm:inline">From exam</span></button>
                     {fill === c.key && (
-                      <div className="absolute z-20 left-1/2 -translate-x-1/2 top-full mt-1 w-64 rounded-2xl bg-white text-ink shadow-card p-2 text-left">
+                      <div className="fixed sm:absolute z-[70] left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 top-1/3 sm:top-full mt-1 sm:w-64 rounded-2xl bg-white text-ink shadow-card p-2 text-left">
                         <div className="flex items-center justify-between px-2 py-1"><p className="text-xs font-bold text-muted">Fill {c.name} from:</p><button onClick={() => setFill(null)} aria-label="Close"><X size={14} /></button></div>
                         {!exams.length ? <p className="px-2 py-2 text-xs text-muted">No exams in this class yet.</p> : exams.map((e) => (
                           <button key={e.id} disabled={!!busy} onClick={() => fillFrom(c.key, e.id)} className="w-full text-left rounded-xl px-2 py-2 hover:bg-brand-50">
@@ -130,26 +130,26 @@ export default function Gradebook({ classId, termId, subject, subjects, componen
                     )}
                   </th>
                 ))}
-                <th className="px-3 py-3 font-bold text-center">Total<span className="block text-[11px] text-white/60">/ 100</span></th>
-                <th className="px-3 py-3 font-bold text-center">Grade</th>
+                <th className="px-1.5 sm:px-3 py-3 font-bold text-center text-xs sm:text-sm">Total<span className="block text-[11px] text-white/60">/ 100</span></th>
+                <th className="px-1.5 sm:px-3 py-3 font-bold text-center text-xs sm:text-sm">Grd</th>
               </tr>
             </thead>
             <tbody>
               {students.map((s, i) => (
                 <tr key={s.id} className={i % 2 ? "bg-brand-50/40" : "bg-white"}>
-                  <td className={`sticky left-0 z-10 px-4 py-2 ${i % 2 ? "bg-[#f6f8ff]" : "bg-white"}`}><span className="block font-bold whitespace-nowrap">{s.name}</span><span className="block text-[11px] text-muted font-mono">{s.code}</span></td>
+                  <td className={`sticky left-0 z-10 px-3 sm:px-4 py-2 max-w-[6.25rem] sm:max-w-none ${i % 2 ? "bg-[#f6f8ff]" : "bg-white"}`}><span className="block font-bold truncate sm:whitespace-nowrap text-[13px] sm:text-sm">{s.name}</span><span className="block text-[10px] sm:text-[11px] text-muted font-mono">{s.code}</span></td>
                   {components.map((c) => {
                     const v = vals[s.id][c.key];
                     const fromExam = initial[s.id]?.[c.key]?.source === "exam" && String(initial[s.id]?.[c.key]?.score) === v;
                     return (
-                      <td key={c.key} className="px-1.5 py-1.5 text-center">
+                      <td key={c.key} className="px-0.5 sm:px-1.5 py-1.5 text-center">
                         <input aria-label={`${s.name} ${c.name}`} inputMode="decimal" value={v} onChange={(e) => { const nv = e.target.value.replace(/[^0-9.]/g, "").slice(0, 5); setVals((x) => ({ ...x, [s.id]: { ...x[s.id], [c.key]: nv } })); setDirty(true); }}
-                          className={`w-16 rounded-xl border-2 px-2 py-1.5 text-center font-bold tnum outline-none focus:border-brand-500 ${bad(c, v) ? "border-crit bg-crit-bg" : fromExam ? "border-ok/40 bg-ok-bg" : "border-line bg-white"}`} />
+                          className={`w-12 sm:w-16 rounded-xl border-2 px-1 sm:px-2 py-1.5 text-center font-bold tnum outline-none focus:border-brand-500 ${bad(c, v) ? "border-crit bg-crit-bg" : fromExam ? "border-ok/40 bg-ok-bg" : "border-line bg-white"}`} />
                       </td>
                     );
                   })}
-                  <td className="px-3 py-2 text-center font-extrabold tnum">{totals[s.id] ?? "–"}</td>
-                  <td className="px-3 py-2 text-center font-extrabold">{totals[s.id] === null ? "–" : gradeOf(totals[s.id]!, grading)}</td>
+                  <td className="px-1.5 sm:px-3 py-2 text-center font-extrabold tnum">{totals[s.id] ?? "–"}</td>
+                  <td className="px-1.5 sm:px-3 py-2 text-center font-extrabold">{totals[s.id] === null ? "–" : gradeOf(totals[s.id]!, grading)}</td>
                 </tr>
               ))}
             </tbody>

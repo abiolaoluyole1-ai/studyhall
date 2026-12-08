@@ -175,3 +175,6 @@ details > summary::-webkit-details-marker { display: none; }
   body.has-tabbar { padding-bottom: 0 !important; }
   @page { margin: 12mm; }
 }
+
+/* never let one stray element make the whole page scroll sideways on phones */
+html, body { overflow-x: clip; }

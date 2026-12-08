@@ -36,10 +36,11 @@ export default async function GradebookPage({ params, searchParams }: { params: 
           <Link href={`/app/results`} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Results</Link>
           <p className="eyebrow mt-5"><BookMarked size={15} /> Gradebook · {term.name}</p>
           <h1 className="h-display text-3xl sm:text-5xl mt-2">{cls.name}</h1>
+          <p className="text-sm text-muted mt-1 font-semibold">{term.components.map((c) => `${c.name} ${c.max}`).join(" + ")} = 100</p>
           <p className="text-muted mt-2">CA and exam scores for each subject. Type paper scores, or fill a column from a Studyhall exam. Totals and grades work themselves out.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href={`/app/classes/${id}/reports`} className="btn btn-brand btn-sm">Report cards</Link>
-            <Link href="/app/results/term" className="btn btn-ghost btn-sm">Term settings ({term.components.map((c) => `${c.name} ${c.max}`).join(" + ")})</Link>
+            <Link href="/app/results/term" className="btn btn-ghost btn-sm">Term settings</Link>
           </div>
         </div>
       </section>
