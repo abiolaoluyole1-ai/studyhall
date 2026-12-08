@@ -1,6 +1,7 @@
 import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "pdf-lib";
 import { getTeacher } from "@/lib/auth";
 import { classReport, ordinal, StudentReport } from "@/lib/grades";
+import { logoBytes } from "@/lib/school";
 
 const NAVY = rgb(0.059, 0.114, 0.29), SUN = rgb(1, 0.69, 0.125), INK = rgb(0.09, 0.12, 0.2), MUTED = rgb(0.42, 0.46, 0.55);
 const LINE = rgb(0.84, 0.87, 0.92), SOFT = rgb(0.95, 0.96, 1), WHITE = rgb(1, 1, 1);
@@ -28,6 +29,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const pdf = await PDFDocument.create();
   const reg = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const brand = hex(data.school.brand_color);
+  const lb = await logoBytes(data.school.logo_path);
+  const logo = lb ? await (lb.png ? pdf.embedPng(lb.bytes) : pdf.embedJpg(lb.bytes)).catch(() => null) : null;
   const W = 595.28, H = 841.89, M = 36;
   const comps = data.term.components;
 
@@ -37,6 +40,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const center = (s: string, y: number, size: number, f = reg, c = INK) => { const v = safe(s); p.drawText(v, { x: (W - f.widthOfTextAtSize(v, size)) / 2, y, size, font: f, color: c }); };
     // header
     p.drawRectangle({ x: 0, y: H - 6, width: W, height: 6, color: SUN });
+    if (logo) { const sc = Math.min(54 / logo.width, 54 / logo.height); p.drawImage(logo, { x: M, y: H - 70, width: logo.width * sc, height: logo.height * sc }); }
     center(data.school.name.toUpperCase(), H - 44, 17, bold, brand);
     let y = H - 60;
     if (data.school.address) { center(data.school.address, y, 9, reg, MUTED); y -= 12; }

@@ -1,11 +1,13 @@
 import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "pdf-lib";
 import { getTeacher } from "@/lib/auth";
 import { band, QuizQuestion, sanitizeSettings } from "@/lib/quizzes/types";
+import { logoBytes } from "@/lib/school";
 import { getStudent } from "@/lib/student";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const NAVY = rgb(0.059, 0.114, 0.29), BRAND = rgb(0.204, 0.38, 1), SUN = rgb(1, 0.69, 0.125);
 const INK = rgb(0.09, 0.12, 0.2), MUTED = rgb(0.4, 0.45, 0.55), LINE = rgb(0.86, 0.89, 0.94), SOFT = rgb(0.95, 0.96, 1);
+const WHITE_BG = rgb(1, 1, 1);
 const OK = rgb(0.07, 0.64, 0.42), CRIT = rgb(0.85, 0.22, 0.22), AMBER = rgb(0.85, 0.55, 0.05);
 
 /** Helvetica only knows Latin-1: map smart punctuation, drop the rest. */
@@ -26,7 +28,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const db = createAdminClient();
   const { data: a } = await db.from("sh_attempts").select("*, sh_students(display_name,student_code), sh_quizzes(id,title,workspace_id,settings,sh_classes(name),sh_workspaces(name))").eq("id", id).maybeSingle();
   if (!a?.submitted_at) return new Response("Not found", { status: 404 });
-  const quiz = a.sh_quizzes as unknown as { id: string; title: string; workspace_id: string; settings: unknown; sh_classes: { name: string } | null; sh_workspaces: { name: string } | null };
+  const quiz = a.sh_quizzes as unknown as { id: string; title: string; workspace_id: string; settings: unknown; sh_classes: { name: string } | null; sh_workspaces: { name: string; logo_path: string | null } | null };
   const st = a.sh_students as unknown as { display_name: string; student_code: string };
 
   // the student themself, or a teacher in the quiz's workspace
@@ -56,12 +58,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   // header band
   page.drawRectangle({ x: 0, y: H - 112, width: W, height: 112, color: NAVY });
+  const lb = await logoBytes(quiz.sh_workspaces?.logo_path);
+  const logo = lb ? await (lb.png ? pdf.embedPng(lb.bytes) : pdf.embedJpg(lb.bytes)).catch(() => null) : null;
+  if (logo) {
+    const sc = Math.min(64 / logo.width, 64 / logo.height);
+    page.drawRectangle({ x: W - M - 76, y: H - 94, width: 76, height: 76, color: WHITE_BG });
+    page.drawImage(logo, { x: W - M - 70 + (64 - logo.width * sc) / 2, y: H - 88 + (64 - logo.height * sc) / 2, width: logo.width * sc, height: logo.height * sc });
+  }
   page.drawRectangle({ x: M, y: H - 58, width: 22, height: 22, color: BRAND });
   page.drawRectangle({ x: M + 15, y: H - 44, width: 6, height: 6, color: SUN });
   text(page, "Studyhall", M + 30, H - 54, 20, bold, rgb(1, 1, 1));
   text(page, fit(quiz.sh_workspaces?.name || "", reg, 10, 300), M, H - 84, 10, reg, rgb(0.75, 0.8, 0.92));
   const tag = "RESULT SLIP";
-  text(page, tag, W - M - bold.widthOfTextAtSize(tag, 11), H - 54, 11, bold, SUN);
+  text(page, tag, W - M - bold.widthOfTextAtSize(tag, 11) - (logo ? 90 : 0), H - 54, 11, bold, SUN);
 
   // student details
   let y = H - 150;

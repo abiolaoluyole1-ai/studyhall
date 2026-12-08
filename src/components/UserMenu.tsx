@@ -31,8 +31,9 @@ export default function UserMenu({ name, email }: { name: string | null; email: 
             <p className="font-semibold truncate">{name || "Your account"}</p>
             <p className="text-xs text-muted truncate">{email}</p>
           </div>
-          <Link role="menuitem" href="/app" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-brand-50"><LayoutGrid size={17} /> Classes</Link>
-          <Link role="menuitem" href="/app/lessons" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-brand-50"><BookOpen size={17} /> Lessons</Link>
+          <Link role="menuitem" href="/app/school" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-brand-50"><LayoutGrid size={17} /> School &amp; staff</Link>
+          <Link role="menuitem" href="/app/results/term" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-brand-50"><BookOpen size={17} /> Term settings</Link>
+          <Link role="menuitem" href="/app/lessons" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-brand-50"><BookOpen size={17} /> Lesson notes</Link>
           <form action="/auth/signout" method="post">
             <button role="menuitem" className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-crit hover:bg-crit-bg"><LogOut size={17} /> Sign out</button>
           </form>

@@ -32,6 +32,7 @@ class Query {
   delete() { this.write = true; return this; }
   eq(c: string, v: any) { this.filters.push((r) => r[c] === v); return this; }
   neq(c: string, v: any) { this.filters.push((r) => r[c] !== v); return this; }
+  ilike(c: string, v: any) { this.filters.push((r) => String(r[c] ?? "").toLowerCase() === String(v).toLowerCase()); return this; }
   in(c: string, vs: any[]) { this.filters.push((r) => vs.includes(r[c])); return this; }
   gte(c: string, v: any) { this.filters.push((r) => r[c] >= v); return this; }
   lt(c: string, v: any) { this.filters.push((r) => r[c] < v); return this; }

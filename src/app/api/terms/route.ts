@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getTeacher } from "@/lib/auth";
+import { canManageSchool, getTeacher } from "@/lib/auth";
 import { cleanComponents, cleanGrading, currentTerm } from "@/lib/grades";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export async function POST(req: Request) {
   const t = await getTeacher();
   if (!t) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  if (!canManageSchool(t)) return NextResponse.json({ error: "Only the principal or school admin can change term settings." }, { status: 403 });
   const b = await req.json().catch(() => ({}));
   const name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
   if (name.length < 3) return NextResponse.json({ error: "Name the term, e.g. First Term 2026/2027." }, { status: 400 });
